@@ -11,12 +11,14 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@mantine/charts": "^9.8.3",
     "@mantine/core": "^9.6.3",
     "@mantine/hooks": "^9.6.3",
     "@phosphor-icons/react": "^2.1.10",
     "body-muscles": "^1.0.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
+    "recharts": "^3.11.3",
     "use-s-react": "^2.4.0"
   },
   "devDependencies": {

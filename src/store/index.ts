@@ -1,17 +1,7 @@
 import { INITIAL_UPDATES, TRAINING, type MuscleGroup } from '@/constants/training';
-import type { TrainingStats, TrainingSet, UUIDAllowed } from '@/constants/workouts';
-import type { AllowedReps, SetType, TimeOfRestBetweenSets } from '@/functions/rm';
-
-export type Lang = 'es' | 'en';
-
-export type RestTime = 'auto' & TimeOfRestBetweenSets; // ver esto
-
-export interface SetImprovement {
-  id: UUIDAllowed;
-  reps: AllowedReps;
-  weight: number;
-  naturalReps?: number;
-}
+import type { TrainingStats, TrainingSet } from '@/constants/workouts';
+import type { SetType } from '@/functions/rm';
+import type { BodyMeasurements, Lang, SetImprovement } from './types';
 
 export type StoreType = {
   globalLang: {
@@ -64,6 +54,11 @@ export type StoreType = {
       modalData: SetImprovement;
     };
     readonly key: 'global-update-modal';
+  };
+  globalBodyMeasurements: {
+    value: BodyMeasurements;
+    readonly key: 'global-body-measurements';
+    persist?: boolean;
   };
 };
 
@@ -123,5 +118,29 @@ export const store: StoreType = {
       },
     },
     key: 'global-update-modal',
+  },
+  globalBodyMeasurements: {
+    value: {
+      height: 0, // ft
+      weight: 0, // lb
+      neck: 0, // in
+      shoulderCircumference: 0, // in
+      upperArm: 0, // in
+      forearm: 0, // in
+      wrist: 0, // in
+      chest: 0, // in
+      waist: 0, // in
+      abdomen: 0, // in
+      thigh: 0, // in
+      calf: 0, // in
+
+      hipCircumference: 0, // in
+      shoulderWidth: 0, // in
+      biacromialWidth: 0, // in
+      hipBoneWidth: 0, // in
+      ankle: 0, // in
+    },
+    key: 'global-body-measurements',
+    persist: true,
   },
 } as const;

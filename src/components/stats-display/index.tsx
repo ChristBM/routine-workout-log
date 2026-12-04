@@ -1,0 +1,672 @@
+import type { ReactNode } from 'react';
+import {
+  ChecksIcon,
+  DnaIcon,
+  LetterCircleVIcon,
+  MinusIcon,
+  PencilRulerIcon,
+  PlusIcon,
+  StarIcon,
+  TargetIcon,
+  TrendUpIcon,
+  WarningOctagonIcon,
+  XIcon,
+} from '@phosphor-icons/react';
+import { useS } from 'use-s-react';
+import { BulletChart } from '@mantine/charts';
+import {
+  Chip,
+  Flex,
+  Container,
+  Progress,
+  Tabs,
+  Text,
+  Divider,
+  DataList,
+  Group,
+  useMantineTheme,
+  Badge,
+  EmptyState,
+} from '@mantine/core';
+import { useMediaQuery } from '@mantine/hooks';
+import {
+  analyzeBody,
+  type BodyRatioType,
+  type TagetMusclesType,
+} from '@/functions/body-checks/man';
+import { store } from '@/store';
+import type { Lang } from '@/store/types';
+
+type AnalysisType =
+  | 'proportions'
+  | 'targets'
+  | 'bodyType'
+  | 'FFMI'
+  | 'measurementsToImprove'
+  | 'strength';
+
+interface TabList {
+  name: Record<Lang, string>;
+  value: AnalysisType;
+  icon: ReactNode;
+}
+
+const tabList: TabList[] = [
+  {
+    name: {
+      es: 'Proporciones',
+      en: 'Body Proportions',
+    },
+    value: 'proportions',
+    icon: <PencilRulerIcon size={20} />,
+  },
+  {
+    name: {
+      es: 'Objetivos',
+      en: 'Targets',
+    },
+    value: 'targets',
+    icon: <TargetIcon size={20} />,
+  },
+  {
+    name: {
+      es: 'Cuerpo',
+      en: 'Body Type',
+    },
+    value: 'bodyType',
+    icon: <LetterCircleVIcon size={20} />,
+  },
+  {
+    name: {
+      es: 'FFMI',
+      en: 'FFMI',
+    },
+    value: 'FFMI',
+    icon: <DnaIcon size={20} />,
+  },
+  {
+    name: {
+      es: 'Mejorar',
+      en: 'To Improve',
+    },
+    value: 'measurementsToImprove',
+    icon: <TrendUpIcon size={20} />,
+  },
+];
+
+export default function StatsDisplay() {
+  const matches = useMediaQuery('(min-width: 800px)');
+  const {
+    lang,
+    theme,
+    proportionsTab,
+    tagetsTab,
+    bodytypeData,
+    shape,
+    toImprove,
+    FFMITab,
+    FFMIBulletChartData,
+  } = useStatsDisplay();
+
+  return (
+    <Tabs defaultValue={tabList[0].value}>
+      <Tabs.List>
+        {tabList.map((tab) => (
+          <Tabs.Tab key={`tabList-${tab.value}`} value={tab.value} leftSection={tab.icon}>
+            {tab.name[lang]}
+          </Tabs.Tab>
+        ))}
+      </Tabs.List>
+
+      <Tabs.Panel value="proportions" m={20}>
+        {proportionsTab.map((p) => (
+          <Container mb={20} key={`tabPanel-${p.title}`}>
+            <Flex justify="space-between" mb={10}>
+              <Text tt="capitalize">
+                {p.title} → {p.value}
+              </Text>
+              <Chip
+                color={p.color}
+                checked
+                icon={p.checked ? undefined : <XIcon size={16} />}
+                variant="light"
+                tt="capitalize"
+              >
+                {p.status}
+              </Chip>
+            </Flex>
+
+            <Progress.Root radius="sm" size="xl">
+              <Progress.Section color={p.color} value={p.progressValue} animated>
+                <Progress.Label>{p.valueText}</Progress.Label>
+              </Progress.Section>
+            </Progress.Root>
+
+            <Flex justify="space-between" mb={10} mt={5}>
+              {p.start}
+              {p.end}
+            </Flex>
+
+            <Divider my="md" mt={20} labelPosition="center" />
+          </Container>
+        ))}
+      </Tabs.Panel>
+
+      <Tabs.Panel value="targets" m={20}>
+        {tagetsTab.map((t) => (
+          <Container mb={20} key={`tabPanel-${t.title}`}>
+            <Flex justify="space-between" mb={10}>
+              <Text tt="capitalize">
+                {t.title} → {t.value}
+              </Text>
+              <Chip
+                color={t.color}
+                checked
+                icon={t.checked ? undefined : <XIcon size={16} />}
+                variant="light"
+                tt="capitalize"
+              >
+                {t.status}
+              </Chip>
+            </Flex>
+
+            <Progress.Root radius="sm" size="xl">
+              <Progress.Section color={t.color} value={t.progressValue} animated>
+                <Progress.Label>{t.valueText}</Progress.Label>
+              </Progress.Section>
+            </Progress.Root>
+
+            <Flex justify="space-between" mb={10} mt={5}>
+              {t.start}
+              {t.end}
+            </Flex>
+
+            <Divider my="md" mt={20} labelPosition="center" />
+          </Container>
+        ))}
+      </Tabs.Panel>
+
+      <Tabs.Panel value="bodyType" m={20}>
+        <DataList orientation="horizontal" withDivider>
+          {bodytypeData.map((item) => (
+            <DataList.Item key={item.label}>
+              <DataList.ItemLabel fw={700}>{item.label}</DataList.ItemLabel>
+              <DataList.ItemValue fw={600}>{item.value}</DataList.ItemValue>
+            </DataList.Item>
+          ))}
+        </DataList>
+
+        <Group justify="center">
+          <Text fw={700} size="200px" c={theme.colors.neonGreen[6]}>
+            {shape.letter}
+          </Text>
+        </Group>
+        <Group justify="center">
+          <Text
+            fw={700}
+            size="30px"
+            c={shape.letter === 'V' ? theme.colors.neonGreen[8] : 'cyan'}
+            ta="center"
+          >
+            {shape.score}
+          </Text>
+        </Group>
+      </Tabs.Panel>
+
+      <Tabs.Panel value="measurementsToImprove" m={20}>
+        {toImprove.map((i) => (
+          <Container mb={20} key={`tabPanel-${i.title}`}>
+            <Flex justify="space-between" mb={10}>
+              <Text size="xl" fw={700}>
+                {i.title}
+              </Text>
+              <Chip
+                color={i.status === 'below' ? 'indigo' : 'pink'}
+                checked
+                icon={<XIcon size={16} />}
+                variant="light"
+                tt="capitalize"
+              >
+                {i.status}
+              </Chip>
+            </Flex>
+
+            <Flex justify="flex-start" mb={10} mt={5} direction="column" gap={10}>
+              {i.advise}
+
+              <Badge
+                color={i.badgeColor}
+                leftSection={
+                  i.status === 'below' ? (
+                    <PlusIcon size={16} weight="bold" />
+                  ) : (
+                    <MinusIcon size={16} weight="bold" />
+                  )
+                }
+              >
+                {i.action}
+              </Badge>
+            </Flex>
+
+            <Divider my="md" mt={20} labelPosition="center" />
+          </Container>
+        ))}
+
+        {toImprove.length === 0 ? (
+          <EmptyState
+            withIndicatorBackground
+            icon={<ChecksIcon size={32} weight="bold" color={theme.colors.neonGreen[6]} />}
+            title={lang === 'en' ? 'Great Job' : 'Excelente Trabajo'}
+          >
+            <EmptyState.Description>
+              {lang === 'en'
+                ? "There's nothing to improve on right now and plenty to maintain, so don't stop training hard."
+                : 'Ahora mismo no hay nada que mejorar, pero sí mucho que mantener, así que no dejes de entrenar duro.'}
+            </EmptyState.Description>
+          </EmptyState>
+        ) : null}
+      </Tabs.Panel>
+
+      <Tabs.Panel value="FFMI" m={20}>
+        {FFMITab.map((f) => (
+          <Flex key={f.method} direction="column" gap={20}>
+            <Text size="xl" fw={700}>
+              {f.method}
+            </Text>
+            <DataList orientation="vertical" withDivider>
+              {f.dataList.map((item) => (
+                <DataList.Item key={item.label}>
+                  <DataList.ItemLabel fw={700}>{item.label}</DataList.ItemLabel>
+                  <DataList.ItemValue fw={600}>{item.value}</DataList.ItemValue>
+                </DataList.Item>
+              ))}
+            </DataList>
+
+            <BulletChart
+              orientation={matches ? 'horizontal' : 'vertical'}
+              h={matches ? 100 : 800}
+              size={matches ? 60 : 100}
+              value={f.ffmi}
+              target={f.bulletChart.target}
+              ranges={FFMIBulletChartData}
+              label={
+                <Badge color={f.bulletChart.color} c="black">
+                  {f.bulletChart.label}
+                </Badge>
+              }
+              barColor="gray.8"
+            />
+          </Flex>
+        ))}
+      </Tabs.Panel>
+    </Tabs>
+  );
+}
+
+function useStatsDisplay() {
+  const theme = useMantineTheme();
+  const [lang] = useS(store.globalLang);
+  const [measurements] = useS(store.globalBodyMeasurements);
+
+  const { proportions, targets, bodyType, measurementsToImprove, FFMI } = analyzeBody(measurements);
+
+  // proportions
+  const proportionsKeys: BodyRatioType[] = Object.keys(proportions) as BodyRatioType[];
+  const proportionsTab = proportionsKeys.map((p) => {
+    const status = proportions[p].status;
+    const value = proportions[p].value;
+    const a = proportions[p].ideal[0]; // [a - b]
+    const b = proportions[p].ideal[1];
+
+    return {
+      title: p.split('To').join(' / '),
+      color: status === 'below' ? 'indigo' : status === 'above' ? 'pink' : undefined,
+      valueText: (lang === 'en' ? 'Value: ' : 'Valor: ') + value,
+      status:
+        lang === 'en'
+          ? status
+          : status === 'below'
+            ? 'Debajo'
+            : status === 'above'
+              ? 'Encima'
+              : 'Dentro',
+      start:
+        status === 'below' ? (
+          <WarningOctagonIcon size={20} />
+        ) : status === 'above' ? (
+          <Text fw={700}>{b}</Text>
+        ) : (
+          <Text fw={700}>{a}</Text>
+        ),
+      end:
+        status === 'below' ? (
+          <Text fw={700}>{a}</Text>
+        ) : status === 'above' ? (
+          <Text fw={700}>{value}</Text>
+        ) : (
+          <Text fw={700}>{b}</Text>
+        ),
+      progressValue:
+        value === a
+          ? 0.1
+          : value === b
+            ? 100
+            : status === 'below'
+              ? (value / a) * 100
+              : status === 'above'
+                ? 100
+                : ((value - a) / (b - a)) * 100,
+      value,
+      checked: status === 'within',
+    };
+  });
+  // targets
+  const targetsKeys = Object.keys(targets) as TagetMusclesType[];
+  const tagetsTab = targetsKeys.map((t) => {
+    const status = targets[t].status;
+    const value = targets[t].value;
+    const a = targets[t].ideal[0]; // [a - b]
+    const b = targets[t].ideal[1];
+
+    return {
+      title: t,
+      color: status === 'below' ? 'indigo' : status === 'above' ? 'pink' : undefined,
+      valueText: (lang === 'en' ? 'Value: ' : 'Valor: ') + value,
+      status:
+        lang === 'en'
+          ? status
+          : status === 'below'
+            ? 'Debajo'
+            : status === 'above'
+              ? 'Encima'
+              : 'Dentro',
+      start:
+        status === 'below' ? (
+          <WarningOctagonIcon size={20} />
+        ) : status === 'above' ? (
+          <Text fw={700}>{b}</Text>
+        ) : (
+          <Text fw={700}>{a}</Text>
+        ),
+      end:
+        status === 'below' ? (
+          <Text fw={700}>{a}</Text>
+        ) : status === 'above' ? (
+          <Text fw={700}>{value}</Text>
+        ) : (
+          <Text fw={700}>{b}</Text>
+        ),
+      progressValue:
+        value === a
+          ? 0.1
+          : value === b
+            ? 100
+            : status === 'below'
+              ? (value / a) * 100
+              : status === 'above'
+                ? 100
+                : ((value - a) / (b - a)) * 100,
+      value,
+      checked: status === 'within',
+    };
+  });
+  // bodyType
+  const bodytypeData = [
+    {
+      label: `BMI [${bodyType.bmi.value}]`,
+      value: (
+        <Chip
+          color={
+            bodyType.bmi.result === 'healthy'
+              ? theme.colors.neonGreen[5]
+              : bodyType.bmi.result === 'underweight'
+                ? 'indigo'
+                : bodyType.bmi.result === 'overweight'
+                  ? 'yellow'
+                  : 'pink'
+          }
+          checked
+          icon={bodyType.bmi.result === 'healthy' ? undefined : <XIcon size={16} />}
+          variant="light"
+          tt="capitalize"
+        >
+          {
+            {
+              underweight: { en: 'Underweight', es: 'Bajo-Peso' },
+              healthy: { en: 'Healthy', es: 'Saludable' },
+              overweight: { en: 'Overweight', es: 'Sobre-Peso' },
+              obesity: { en: 'Obesity', es: 'Obesidad' },
+            }[bodyType.bmi.result][lang]
+          }
+        </Chip>
+      ),
+    },
+    {
+      label: lang === 'en' ? 'Frame Size' : 'Complexión Física',
+      value: {
+        smallFrame: { en: 'Small Frame', es: 'Complexión Pequeña' },
+        mediumFrame: { en: 'Medium Frame', es: 'Complexión Mediana' },
+        largeFrame: { en: 'Large Frame', es: 'Complexión Grande' },
+      }[`${bodyType.frame}`][lang],
+    },
+    {
+      label: lang === 'en' ? 'Height To Wrist Ratio' : 'Relación Altura-Muñeca',
+      value: `${bodyType.heightToWristRatio}`,
+    },
+    {
+      label: lang === 'en' ? 'Height Weight Ratio (HWR)' : 'Relación Peso-Altura (HWR)',
+      value: `${bodyType.heightWeightRatio}`,
+    },
+    {
+      label: lang === 'en' ? 'Shoulder To Waist' : 'Relación Hombros-Cintura',
+      value:
+        bodyType.bodyShape.shoulderToWaist >= 1.5 ? (
+          <Flex justify="center" align="flex-start" gap={4}>
+            {bodyType.bodyShape.shoulderToWaist}
+            <StarIcon size={16} weight="fill" color={theme.colors.neonGreen[5]} />
+          </Flex>
+        ) : (
+          `${bodyType.bodyShape.shoulderToWaist}`
+        ),
+    },
+  ];
+  const shape = {
+    letter: bodyType.bodyShape.shape,
+    score:
+      lang === 'en'
+        ? 'V-Aesthetic Score '
+        : `Puntuación V-Aesthetic ${bodyType.bodyShape.vAestheticPercentage} %`,
+  };
+  // measurementsToImprove
+  const toImprove = measurementsToImprove.map((m) => {
+    return {
+      title: {
+        neck: { en: 'Neck Circumference', es: 'Circunferencia de Cuello' },
+        shoulderCircumference: { en: 'Shoulder Circumference', es: 'Circunferencia de Hombros' },
+        chest: {
+          en: 'Chest Circumference (Chest / Back)',
+          es: 'Circunferencia de Pecho (Pecho / Espalda)',
+        },
+        upperArm: {
+          en: 'Arm Circumference (Biceps / Triceps)',
+          es: 'Circunferencia de Brazo (Biceps / Triceps)',
+        },
+        forearm: { en: 'Forearm Circumference', es: 'Circunferencia de Antebrazo' },
+        waist: {
+          en: 'Waist Circumference (Serratos / Abs / LowBack)',
+          es: 'Circunferencia de Cintura (Serratos / Abs / Espalda Baja)',
+        },
+        abdomen: {
+          en: 'Abdomen Circumference (Abs / LowBack)',
+          es: 'Circunferencia de Abdomen (Abs / Espalda Baja)',
+        },
+        thigh: {
+          en: 'Thigh Circumference (Quads / Hamstrings)',
+          es: 'Circunferencia de Muslo (Cuádriceps / Isquitibiales)',
+        },
+        calf: { en: 'Calf Circumference', es: 'Circunferencia de Pantorrilla' },
+      }[m.name][lang],
+      status: m.status,
+      advise: {
+        en: (
+          <Text>
+            You have:{' '}
+            <Text span inherit c={m.status === 'below' ? 'indigo' : 'pink'}>
+              {m.value}
+            </Text>{' '}
+            inch and you should be in the range of:{' '}
+            <Text span inherit c={theme.colors.neonGreen[8]}>
+              [ {m.ideal.join(' - ')} ]
+            </Text>
+          </Text>
+        ),
+        es: (
+          <Text>
+            Tienes:{' '}
+            <Text span inherit c={m.status === 'below' ? 'indigo' : 'pink'}>
+              {m.value}
+            </Text>{' '}
+            pulgadas y deberías estar en el rango de:{' '}
+            <Text span inherit c={theme.colors.neonGreen[8]}>
+              [ {m.ideal.join(' - ')} ]
+            </Text>
+          </Text>
+        ),
+      }[lang],
+      action: {
+        en: `${m.status === 'below' ? `increase it by: ${(m.ideal[0] - m.value).toFixed(2)}` : `reduce it by: ${(m.value - m.ideal[1]).toFixed(2)}`} inch`,
+        es: `${m.status === 'below' ? `agrega: ${(m.ideal[0] - m.value).toFixed(2)}` : `disminuye: ${(m.value - m.ideal[1]).toFixed(2)}`} pulgadas`,
+      }[lang],
+      badgeColor: m.status === 'below' ? 'indigo' : 'pink',
+    };
+  });
+  // FFMI
+  const FFMIBulletChartData = [
+    { lvl: 'low', value: 16, color: 'red.9', label: { en: 'Low', es: 'Bajo' }[lang] },
+    {
+      lvl: 'belowAverage',
+      value: 17,
+      color: 'red.5',
+      label: { en: 'Below Average', es: 'Por debajo del promedio' }[lang],
+    },
+    {
+      lvl: 'belowAverage',
+      value: 18,
+      color: 'orange.5',
+      label: { en: 'Below Average', es: 'Por debajo del promedio' }[lang],
+    },
+    {
+      lvl: 'average',
+      value: 19,
+      color: 'yellow.5',
+      label: { en: 'Average', es: 'Promedio' }[lang],
+    },
+    { lvl: 'average', value: 20, color: 'lime.5', label: { en: 'Average', es: 'Promedio' }[lang] },
+    { lvl: 'good', value: 21, color: 'green.2', label: { en: 'Good', es: 'Bueno' }[lang] },
+    { lvl: 'good', value: 22, color: 'green.4', label: { en: 'Good', es: 'Bueno' }[lang] },
+    {
+      lvl: 'veryGood',
+      value: 23,
+      color: 'green.7',
+      label: { en: 'Very Good', es: 'Muy bueno' }[lang],
+    },
+    {
+      lvl: 'veryGood',
+      value: 24,
+      color: 'green.9',
+      label: { en: 'Very Good', es: 'Muy bueno' }[lang],
+    },
+    {
+      lvl: 'exceptional',
+      value: 25,
+      color: 'cyan.5',
+      label: { en: 'Exceptional', es: 'Excepcional' }[lang],
+    },
+    {
+      lvl: 'exceptional',
+      value: 26,
+      color: 'cyan.9',
+      label: { en: 'Exceptional', es: 'Excepcional' }[lang],
+    },
+    {
+      lvl: 'extremelyHigh',
+      value: 27,
+      color: 'blue.5',
+      label: { en: 'Extremely High', es: 'Extremadamente alto' }[lang],
+    },
+    {
+      lvl: 'extremelyHigh',
+      value: 28,
+      color: 'blue.9',
+      label: { en: 'Extremely High', es: 'Extremadamente alto' }[lang],
+    },
+    {
+      lvl: 'unusuallyHigh',
+      value: 29,
+      color: 'grape.7',
+      label: { en: 'Unusually High', es: 'Inusualmente alto' }[lang],
+    },
+    {
+      lvl: 'unusuallyHigh',
+      value: 30,
+      color: 'grape.9',
+      label: { en: 'Unusually High', es: 'Inusualmente alto' }[lang],
+    },
+  ];
+  const FFMITab = [
+    {
+      method: 'US Navy - ( James A. Hodgdon & Marcie B. Beckett - 1984 )',
+      dataList: [
+        {
+          label: {
+            en: 'Body Fat Percentage',
+            es: 'Porcentaje de Grasa Corporal',
+          }[lang],
+          value: `${FFMI.USNavy.bodyFatPercentage}%`,
+        },
+        {
+          label: {
+            en: 'Fat Mass',
+            es: 'Masa Grasa',
+          }[lang],
+          value: `${FFMI.USNavy.fatMass} LB`,
+        },
+        {
+          label: {
+            en: 'Fat Free Mass',
+            es: 'Masa Libre de Grasa',
+          }[lang],
+          value: `${FFMI.USNavy.fatFreeMass} LB`,
+        },
+        {
+          label: {
+            en: 'FFMI (Fat-Free Mass Index)',
+            es: 'FFMI (Índice de Masa Libre de Grasa)',
+          }[lang],
+          value: `${FFMI.USNavy.ffmi}`,
+        },
+      ],
+      ffmi: FFMI.USNavy.ffmi,
+      bulletChart: {
+        label: FFMIBulletChartData.find((d) => d.lvl === FFMI.USNavy.level)?.label ?? '',
+        color:
+          FFMIBulletChartData.find(
+            (d) => d.lvl === FFMI.USNavy.level && d.value >= FFMI.USNavy.ffmi
+          )?.color ?? undefined,
+        target: 23,
+      },
+    },
+  ];
+
+  return {
+    lang,
+    theme,
+    proportionsTab,
+    tagetsTab,
+    bodytypeData,
+    shape,
+    toImprove,
+    FFMITab,
+    FFMIBulletChartData,
+  };
+}

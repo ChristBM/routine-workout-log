@@ -14,7 +14,7 @@ import {
   RM_TRICEPS_1,
   type UUIDAllowed,
 } from '@/constants/workouts';
-import type { Lang } from '@/store';
+import type { Lang } from '@/store/types';
 
 type Level = 'Beginner' | 'Novice' | 'Intermediate' | 'Advanced' | 'Elite';
 interface StrenghtLevel {

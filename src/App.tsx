@@ -1,14 +1,16 @@
 import { BarbellIcon, PersonIcon, StepsIcon, TableIcon } from '@phosphor-icons/react';
-import { Divider, Image } from '@mantine/core';
+import { Divider, Image, Space } from '@mantine/core';
 import BodyMap from '@/components/body-map';
 import ExerciseTable from '@/components/exercise-table';
 import LangSwitch from '@/components/lang-switch';
+import Measurements from '@/components/measurements';
 import Routine from '@/components/routine';
 import UpdateModal from '@/components/update-modal';
 import WeekDay from '@/components/week-day';
 import WorkoutSelector from '@/components/workout-selector';
 import useHandleSetTypeWhenPerfect from '@/hooks/use-handle-set-type-when-perfect';
 import useUpdateTraining from '@/hooks/use-update-training';
+import StatsDisplay from './components/stats-display';
 import s from './app.module.css';
 
 export default function App() {
@@ -81,7 +83,14 @@ export default function App() {
         }
       />
 
+      <Measurements />
+
+      <Space h="xl" />
+      <Space h="xl" />
+
       <UpdateModal />
+
+      <StatsDisplay />
     </div>
   );
 }

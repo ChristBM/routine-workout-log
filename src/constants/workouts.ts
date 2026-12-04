@@ -1,5 +1,5 @@
 import { calcRM, trainingAdvice, type TrainingAdvice } from '@/functions/rm';
-import type { Lang } from '@/store';
+import type { Lang } from '@/store/types';
 
 export type Grip = 'pronated' | 'supinated' | 'neutral';
 export type SetsApprox = 1 | 2;

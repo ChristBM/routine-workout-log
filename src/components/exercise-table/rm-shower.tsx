@@ -1,7 +1,8 @@
 import { PencilSimpleIcon } from '@phosphor-icons/react';
 import { useS } from 'use-s-react';
 import { Button } from '@mantine/core';
-import { store, type SetImprovement } from '@/store';
+import { store } from '@/store';
+import type { SetImprovement } from '@/store/types';
 
 type Props = {
   text: string;

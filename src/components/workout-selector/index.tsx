@@ -4,7 +4,8 @@ import { useS } from 'use-s-react';
 import { Button, Group, MultiSelect, Switch } from '@mantine/core';
 import type { MuscleGroup } from '@/constants/training';
 import type { SetType } from '@/functions/rm';
-import { store, type Lang } from '@/store';
+import { store } from '@/store';
+import type { Lang } from '@/store/types';
 import s from './workout-selector.module.css';
 
 interface WorkoutItem {
