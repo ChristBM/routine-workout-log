@@ -46,7 +46,7 @@ export default function Measurements() {
                     onChange={(val) => setMeasurements({ [item.name]: val as number })}
                     step={1}
                     min={0}
-                    max={100}
+                    max={500}
                     label={item.label[lang]}
                     description={item.description[lang]}
                     hideControls
@@ -134,7 +134,7 @@ const inputData: InputData[] = [
   {
     name: 'chest',
     label: { en: 'Chest [in]', es: 'Pecho [en pulgadas]' },
-    description: { en: 'Chest circumference', es: 'Circunferencia de pecho/espalda' },
+    description: { en: 'Chest circumference', es: 'Circunferencia de pecho' },
   },
   {
     name: 'upperArm',
