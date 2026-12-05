@@ -149,7 +149,7 @@ type SLReturn = {
   lvl: string;
   percent: number;
   range: [number, number];
-}
+};
 
 export function getStrenghtLevel({
   uuid,
@@ -163,7 +163,7 @@ export function getStrenghtLevel({
       text: '・',
       lvl: LEVELS[lang][0],
       percent: 0,
-      range: [0,0]
+      range: [0, 0],
     };
   }
 
@@ -180,14 +180,14 @@ export function getStrenghtLevel({
         text: `${LEVELS[lang][4]} ↑${LEVELS_PERCENT.Elite}%`,
         lvl: LEVELS[lang][4],
         percent: LEVELS_PERCENT.Elite,
-        range: [3,4]
+        range: [3, 4],
       };
     }
     return {
       text: `${LEVELS[lang][idx - 1]} ↑${LEVELS_PERCENT[Levels[idx - 1]]}%`,
       lvl: LEVELS[lang][idx - 1],
       percent: LEVELS_PERCENT[Levels[idx - 1]],
-      range: [idx - 1, idx]
+      range: [idx - 1, idx],
     };
   }
 
@@ -195,6 +195,6 @@ export function getStrenghtLevel({
     text: '・',
     lvl: LEVELS[lang][0],
     percent: 0,
-    range: [0,0]
+    range: [0, 0],
   };
 }

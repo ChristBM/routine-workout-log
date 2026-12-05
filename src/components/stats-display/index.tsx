@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import {
-    BarbellIcon,
+  BarbellIcon,
   ChecksIcon,
   DnaIcon,
   LetterCircleVIcon,
@@ -30,6 +30,8 @@ import {
   EmptyState,
 } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
+import { getStrenghtLevel, LEVELS, Levels } from '@/constants/strenght-level';
+import type { BasicGroups } from '@/constants/training';
 import {
   analyzeBody,
   type BodyRatioType,
@@ -37,8 +39,6 @@ import {
 } from '@/functions/body-checks/man';
 import { store } from '@/store';
 import type { Lang } from '@/store/types';
-import { getStrenghtLevel, LEVELS, Levels } from '@/constants/strenght-level';
-import type { BasicGroups } from '@/constants/training';
 
 type AnalysisType =
   | 'proportions'
@@ -148,8 +148,18 @@ export default function StatsDisplay() {
           data={strengthChartData}
           dataKey="subject"
           series={[
-            { name: { en: 'Current_Level', es: 'Nivel_Actual' }[lang], color: 'green.8', strokeColor: 'lime.4', opacity: 0.1 },
-            { name: { en: 'Target_Level', es: 'Nivel_Deseado' }[lang], color: 'red.6', strokeColor: 'red', opacity: 0.1 },
+            {
+              name: { en: 'Current_Level', es: 'Nivel_Actual' }[lang],
+              color: 'green.8',
+              strokeColor: 'lime.4',
+              opacity: 0.1,
+            },
+            {
+              name: { en: 'Target_Level', es: 'Nivel_Deseado' }[lang],
+              color: 'red.6',
+              strokeColor: 'red',
+              opacity: 0.1,
+            },
           ]}
           polarRadiusAxisProps={{ angle: 80, tickFormatter: (value) => `${value}%` }}
           withPolarGrid
@@ -160,33 +170,26 @@ export default function StatsDisplay() {
           withLegend
         />
 
-        <Divider
-          my="md"
-          mt={20}
-          mb={20}
-          labelPosition="center"
-        />
+        <Divider my="md" mt={20} mb={20} labelPosition="center" />
 
         <Progress.Root size={22}>
           {['', ...Levels].map((l, idx) => {
             const colors = ['gray.8', 'red.9', 'orange.5', 'yellow.5', 'lime.5', 'green.4'];
             const val = [5, 15, 30, 30, 15, 5][idx]; // ver esto
-            const txt = l.length === 0 ? '' : LEVELS[lang][idx - 1]
+            const txt = l.length === 0 ? '' : LEVELS[lang][idx - 1];
 
             return (
               <Progress.Section key={l} value={val} color={colors[idx]}>
                 <Progress.Label>{txt}</Progress.Label>
               </Progress.Section>
-              )
-            }
-          )}
+            );
+          })}
         </Progress.Root>
 
         <Text size="lg" fw={500} mt={20} mb={15}>
           {lang === 'en'
             ? "- If you're at an intermediate level (50) in the bench press, that means you're above the ↑50% of men in that exercise."
-            : '- Si tienes un nivel Intermedio (50) en Pecho significa que estás por encima del ↑50% de los hombres en ese ejercicio.'
-          }
+            : '- Si tienes un nivel Intermedio (50) en Pecho significa que estás por encima del ↑50% de los hombres en ese ejercicio.'}
         </Text>
 
         <DataList withDivider>
@@ -196,12 +199,11 @@ export default function StatsDisplay() {
             `[ 50-80 ] : ${LEVELS[lang][2]}  ↑50%`,
             `[ 8-95 ] : ${LEVELS[lang][3]}  ↑80%`,
             `[ 95-100 ] : ${LEVELS[lang][4]}  ↑95%`,
-        ].map((d) =>
-          <DataList.Item key={d}>
-            <DataList.ItemValue>{d}</DataList.ItemValue>
-          </DataList.Item>
-          )
-        }
+          ].map((d) => (
+            <DataList.Item key={d}>
+              <DataList.ItemValue>{d}</DataList.ItemValue>
+            </DataList.Item>
+          ))}
         </DataList>
       </Tabs.Panel>
 
@@ -414,7 +416,7 @@ function useStatsDisplay() {
   const theme = useMantineTheme();
   const [lang] = useS(store.globalLang);
   const [measurements] = useS(store.globalBodyMeasurements);
-  const [exercises] = useS(store.globalExercises)
+  const [exercises] = useS(store.globalExercises);
 
   const { proportions, targets, bodyType, measurementsToImprove, FFMI } = analyzeBody(measurements);
 
@@ -800,14 +802,11 @@ function useStatsDisplay() {
     calves: { en: 'Calves', es: 'Pantorrillas' },
   };
 
-  const strengthChartData: RadarChartData[] = (
-    Object.keys(groupLabels) as BasicGroups[]
-    ).map((group) => {
+  const strengthChartData: RadarChartData[] = (Object.keys(groupLabels) as BasicGroups[]).map(
+    (group) => {
       const currentLevel =
         exercises[group]
-          .map((e) =>
-            getStrenghtLevel({ uuid: e.uuid, rm: e.rm }).percent
-          )
+          .map((e) => getStrenghtLevel({ uuid: e.uuid, rm: e.rm }).percent)
           .find((percent) => percent > 0) ?? 0;
 
       return {
@@ -817,7 +816,8 @@ function useStatsDisplay() {
         Target_Level: 80,
         Nivel_Deseado: 80,
       };
-  });
+    }
+  );
 
   return {
     lang,

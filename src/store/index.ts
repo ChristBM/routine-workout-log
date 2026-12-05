@@ -1,8 +1,8 @@
+import { getGlobalExercises, type BasicGroupsExercises } from '@/constants/get-global-workouts';
 import { INITIAL_UPDATES, TRAINING, type MuscleGroup } from '@/constants/training';
 import type { TrainingStats, TrainingSet } from '@/constants/workouts';
 import type { SetType } from '@/functions/rm';
 import type { BodyMeasurements, Lang, SetImprovement } from './types';
-import { getGlobalExercises, type BasicGroupsExercises } from '@/constants/get-global-workouts';
 
 export type StoreType = {
   globalLang: {
@@ -65,7 +65,7 @@ export type StoreType = {
     value: BasicGroupsExercises;
     readonly key: 'global-exercises';
     persist?: boolean;
-  }
+  };
 };
 
 export const store: StoreType = {
@@ -153,5 +153,5 @@ export const store: StoreType = {
     value: getGlobalExercises(),
     key: 'global-exercises',
     persist: true,
-  }
+  },
 } as const;

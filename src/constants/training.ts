@@ -38,7 +38,7 @@ export type BasicGroups =
   | 'quadriceps'
   | 'hipAdductor'
   | 'hamstrings'
-  | 'calves'
+  | 'calves';
 
 export type OthersMuscleGroupAndTrainings =
   | 'MAN'
