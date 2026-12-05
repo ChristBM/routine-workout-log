@@ -64,47 +64,47 @@ export interface TrainingSet extends TrainingStats {}
 
 //1RM TRAPS
 export const RM_TRAPS_1 = calcRM({ weight: 270, maxReps: 8 });
-const RM_TRAPS_2 = calcRM({ weight: 22, maxReps: 8 });
-const RM_TRAPS_3 = calcRM({ weight: 25, maxReps: 6 });
+const RM_TRAPS_2 = calcRM({ weight: 22.5, maxReps: 8 });
+const RM_TRAPS_3 = calcRM({ weight: 35, maxReps: 6 });
 //1RM SHOULDERS
 export const RM_SHOULDERS_1 = calcRM({ weight: 200, maxReps: 4 });
-const RM_SHOULDERS_2 = calcRM({ weight: 22, maxReps: 6 });
-const RM_SHOULDERS_3 = calcRM({ weight: 16.5, maxReps: 6 });
+const RM_SHOULDERS_2 = calcRM({ weight: 27.5, maxReps: 5 });
+const RM_SHOULDERS_3 = calcRM({ weight: 22.5, maxReps: 6 });
 //1RM CHEST
-export const RM_CHEST_1 = calcRM({ weight: 300, maxReps: 6 });
-const RM_CHEST_2 = calcRM({ weight: 55, maxReps: 10 });
+export const RM_CHEST_1 = calcRM({ weight: 320, maxReps: 2 });
+const RM_CHEST_2 = calcRM({ weight: 70, maxReps: 8 });
 const RM_CHEST_3 = calcRM({ weight: 190, maxReps: 12, isNatural: true });
 //1RM BACK
-export const RM_BACK_1 = calcRM({ weight: 390, maxReps: 6 });
-const RM_BACK_2 = calcRM({ weight: 214, maxReps: 8 });
+export const RM_BACK_1 = calcRM({ weight: 410, maxReps: 6 });
+const RM_BACK_2 = calcRM({ weight: 236, maxReps: 8 });
 const RM_BACK_3 = calcRM({ weight: 49.5, maxReps: 8 });
 //1RM TRICEPS
-export const RM_TRICEPS_1 = calcRM({ weight: 99, maxReps: 6 });
-const RM_TRICEPS_2 = calcRM({ weight: 22.5, maxReps: 7 });
+export const RM_TRICEPS_1 = calcRM({ weight: 104, maxReps: 6 });
+const RM_TRICEPS_2 = calcRM({ weight: 27.5, maxReps: 7 });
 //1RM BICEPS
-export const RM_BICEPS_1 = calcRM({ weight: 100, maxReps: 5 });
-const RM_BICEPS_2 = calcRM({ weight: 55, maxReps: 6 });
+export const RM_BICEPS_1 = calcRM({ weight: 100, maxReps: 8 });
+const RM_BICEPS_2 = calcRM({ weight: 60, maxReps: 5 });
 //1RM FOREARMS
 const RM_FOREARMS_1 = calcRM({ weight: 60, maxReps: 8 });
 const RM_FOREARMS_2 = calcRM({ weight: 30, maxReps: 8 });
 const RM_FOREARMS_3 = calcRM({ weight: 17.5, maxReps: 8 });
-export const RM_FOREARMS_4 = calcRM({ weight: 30, maxReps: 8 });
+export const RM_FOREARMS_4 = calcRM({ weight: 35, maxReps: 8 });
 //1RM ABS
-export const RM_ABS_1 = calcRM({ weight: 50, maxReps: 8 });
+export const RM_ABS_1 = calcRM({ weight: 100, maxReps: 6 });
 //1RM GLUTES
-export const RM_GLUTES_1 = calcRM({ weight: 360, maxReps: 6 });
-const RM_GLUTES_2 = calcRM({ weight: 120, maxReps: 8 });
+export const RM_GLUTES_1 = calcRM({ weight: 410, maxReps: 6 });
+const RM_GLUTES_2 = calcRM({ weight: 150, maxReps: 6 });
 const RM_GLUTES_3 = calcRM({ weight: 100, maxReps: 8 });
 //1RM QUADRICEPS
 export const RM_QUADRICEPS_1 = calcRM({ weight: 200, maxReps: 8 });
-const RM_QUADRICEPS_2 = calcRM({ weight: 90, maxReps: 12, isNatural: true });
+const RM_QUADRICEPS_2 = calcRM({ weight: 180, maxReps: 8 });
 //1RM HIPADDUCTOR
-export const RM_HIPADDUCTOR_1 = calcRM({ weight: 200, maxReps: 8 });
+export const RM_HIPADDUCTOR_1 = calcRM({ weight: 207.5, maxReps: 8 });
 //1RM HAMSTRINGS
-export const RM_HAMSTRINGS_1 = calcRM({ weight: 140, maxReps: 4 });
+export const RM_HAMSTRINGS_1 = calcRM({ weight: 140, maxReps: 6 });
 const RM_HAMSTRINGS_2 = calcRM({ weight: 190, maxReps: 12, isNatural: true });
 //1RM CALVES
-export const RM_CALVES_1 = calcRM({ weight: 170, maxReps: 4 });
+export const RM_CALVES_1 = calcRM({ weight: 200, maxReps: 4 });
 
 // Excercises
 export const TRAPS: TrainingSet[] = [

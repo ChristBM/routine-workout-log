@@ -25,7 +25,22 @@ import {
   type TrainingSet,
 } from './workouts';
 
-export type MuscleGroup =
+export type BasicGroups =
+  | 'traps'
+  | 'shoulders'
+  | 'chest'
+  | 'back'
+  | 'triceps'
+  | 'biceps'
+  | 'forearms'
+  | 'abs'
+  | 'glutes'
+  | 'quadriceps'
+  | 'hipAdductor'
+  | 'hamstrings'
+  | 'calves'
+
+export type OthersMuscleGroupAndTrainings =
   | 'MAN'
   | 'WOMAN'
   | 'MAN3DAYS'
@@ -38,22 +53,9 @@ export type MuscleGroup =
   | 'W2'
   | 'W3'
   | 'neck'
-  | 'traps'
-  | 'shoulders'
-  | 'chest'
-  | 'back'
-  | 'triceps'
-  | 'biceps'
-  | 'forearms'
-  | 'abs'
   | 'obliques'
   | 'lowerBack'
-  | 'glutes'
-  | 'quadriceps'
-  | 'hipAdductor'
-  | 'hamstrings'
   | 'tibialis'
-  | 'calves'
   | 'thighs'
   | 'running'
   | 'stair'
@@ -61,6 +63,8 @@ export type MuscleGroup =
   | 'boxing'
   | 'cycling'
   | 'swimming';
+
+export type MuscleGroup = BasicGroups | OthersMuscleGroupAndTrainings;
 
 export const MuscleGroupTranslation: Record<MuscleGroup, string> = {
   WOMAN: 'MUJER',

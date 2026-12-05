@@ -16,7 +16,7 @@ import {
 } from '@/constants/workouts';
 import type { Lang } from '@/store/types';
 
-type Level = 'Beginner' | 'Novice' | 'Intermediate' | 'Advanced' | 'Elite';
+export type Level = 'Beginner' | 'Novice' | 'Intermediate' | 'Advanced' | 'Elite';
 interface StrenghtLevel {
   uuid: UUIDAllowed;
   name: string;
@@ -34,7 +34,7 @@ export const LEVELS: Record<Lang, string[]> = {
 
 export const Levels: Level[] = ['Beginner', 'Novice', 'Intermediate', 'Advanced', 'Elite'];
 
-const LEVELS_PERCENT: Record<Level, number> = {
+export const LEVELS_PERCENT: Record<Level, number> = {
   Beginner: 5, // más fuerte que el 5 % de los levantadores
   Novice: 20,
   Intermediate: 50,
@@ -144,15 +144,27 @@ type GetSLArgs = {
   lang?: Lang;
 };
 
+type SLReturn = {
+  text: string;
+  lvl: string;
+  percent: number;
+  range: [number, number];
+}
+
 export function getStrenghtLevel({
   uuid,
   rm,
   gender = 'male',
   age = 34,
   lang = 'es',
-}: GetSLArgs): string {
+}: GetSLArgs): SLReturn {
   if (age < ageRange[0] || age > ageRange[1]) {
-    return '・';
+    return {
+      text: '・',
+      lvl: LEVELS[lang][0],
+      percent: 0,
+      range: [0,0]
+    };
   }
 
   const exercise = STRENGTH_LEVEL.find((e) => e.uuid === uuid);
@@ -164,10 +176,25 @@ export function getStrenghtLevel({
     const idx = data.findIndex((e) => realRM <= e);
 
     if (idx < 0) {
-      return `${LEVELS[lang][4]} ↑${LEVELS_PERCENT[Levels[4]]}%`;
+      return {
+        text: `${LEVELS[lang][4]} ↑${LEVELS_PERCENT.Elite}%`,
+        lvl: LEVELS[lang][4],
+        percent: LEVELS_PERCENT.Elite,
+        range: [3,4]
+      };
     }
-    return `${LEVELS[lang][idx - 1]} ↑${LEVELS_PERCENT[Levels[idx - 1]]}%`;
+    return {
+      text: `${LEVELS[lang][idx - 1]} ↑${LEVELS_PERCENT[Levels[idx - 1]]}%`,
+      lvl: LEVELS[lang][idx - 1],
+      percent: LEVELS_PERCENT[Levels[idx - 1]],
+      range: [idx - 1, idx]
+    };
   }
 
-  return '・';
+  return {
+    text: '・',
+    lvl: LEVELS[lang][0],
+    percent: 0,
+    range: [0,0]
+  };
 }

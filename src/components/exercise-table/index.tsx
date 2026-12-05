@@ -139,7 +139,7 @@ function useExerciseTable() {
               naturalReps: group.naturalReps,
             }}
           />,
-          getStrenghtLevel({ uuid: group.uuid, rm: group.rm, lang }),
+          getStrenghtLevel({ uuid: group.uuid, rm: group.rm, lang }).text,
           group.approximation || '・',
           setType === 'hypertrophy'
             ? group.effective.hypertrophy.sets

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import {
+    BarbellIcon,
   ChecksIcon,
   DnaIcon,
   LetterCircleVIcon,
@@ -13,7 +14,7 @@ import {
   XIcon,
 } from '@phosphor-icons/react';
 import { useS } from 'use-s-react';
-import { BulletChart } from '@mantine/charts';
+import { BulletChart, RadarChart } from '@mantine/charts';
 import {
   Chip,
   Flex,
@@ -36,6 +37,8 @@ import {
 } from '@/functions/body-checks/man';
 import { store } from '@/store';
 import type { Lang } from '@/store/types';
+import { getStrenghtLevel, LEVELS, Levels } from '@/constants/strenght-level';
+import type { BasicGroups } from '@/constants/training';
 
 type AnalysisType =
   | 'proportions'
@@ -51,7 +54,23 @@ interface TabList {
   icon: ReactNode;
 }
 
+interface RadarChartData {
+  subject: string;
+  Current_Level: number;
+  Nivel_Actual: number;
+  Target_Level: number;
+  Nivel_Deseado: number;
+}
+
 const tabList: TabList[] = [
+  {
+    name: {
+      es: 'Fuerza',
+      en: 'Strength',
+    },
+    value: 'strength',
+    icon: <BarbellIcon size={20} />,
+  },
   {
     name: {
       es: 'Proporciones',
@@ -106,6 +125,7 @@ export default function StatsDisplay() {
     toImprove,
     FFMITab,
     FFMIBulletChartData,
+    strengthChartData,
   } = useStatsDisplay();
 
   return (
@@ -118,7 +138,78 @@ export default function StatsDisplay() {
         ))}
       </Tabs.List>
 
+      <Tabs.Panel value="strength" m={20}>
+        <Text size="xl" fw={700} mb={50}>
+          {lang === 'en' ? 'Strength Chart' : 'Gráfico de Fuerza'}
+        </Text>
+
+        <RadarChart
+          h={400}
+          data={strengthChartData}
+          dataKey="subject"
+          series={[
+            { name: { en: 'Current_Level', es: 'Nivel_Actual' }[lang], color: 'green.8', strokeColor: 'lime.4', opacity: 0.1 },
+            { name: { en: 'Target_Level', es: 'Nivel_Deseado' }[lang], color: 'red.6', strokeColor: 'red', opacity: 0.1 },
+          ]}
+          polarRadiusAxisProps={{ angle: 80, tickFormatter: (value) => `${value}%` }}
+          withPolarGrid
+          withPolarAngleAxis
+          withPolarRadiusAxis
+          withTooltip
+          withDots
+          withLegend
+        />
+
+        <Divider
+          my="md"
+          mt={20}
+          mb={20}
+          labelPosition="center"
+        />
+
+        <Progress.Root size={22}>
+          {['', ...Levels].map((l, idx) => {
+            const colors = ['gray.8', 'red.9', 'orange.5', 'yellow.5', 'lime.5', 'green.4'];
+            const val = [5, 15, 30, 30, 15, 5][idx]; // ver esto
+            const txt = l.length === 0 ? '' : LEVELS[lang][idx - 1]
+
+            return (
+              <Progress.Section key={l} value={val} color={colors[idx]}>
+                <Progress.Label>{txt}</Progress.Label>
+              </Progress.Section>
+              )
+            }
+          )}
+        </Progress.Root>
+
+        <Text size="lg" fw={500} mt={20} mb={15}>
+          {lang === 'en'
+            ? "- If you're at an intermediate level (50) in the bench press, that means you're above the ↑50% of men in that exercise."
+            : '- Si tienes un nivel Intermedio (50) en Pecho significa que estás por encima del ↑50% de los hombres en ese ejercicio.'
+          }
+        </Text>
+
+        <DataList withDivider>
+          {[
+            `[ 5-20 ] : ${LEVELS[lang][0]}  ↑5%`,
+            `[ 20-50 ] : ${LEVELS[lang][1]}  ↑20%`,
+            `[ 50-80 ] : ${LEVELS[lang][2]}  ↑50%`,
+            `[ 8-95 ] : ${LEVELS[lang][3]}  ↑80%`,
+            `[ 95-100 ] : ${LEVELS[lang][4]}  ↑95%`,
+        ].map((d) =>
+          <DataList.Item key={d}>
+            <DataList.ItemValue>{d}</DataList.ItemValue>
+          </DataList.Item>
+          )
+        }
+        </DataList>
+      </Tabs.Panel>
+
       <Tabs.Panel value="proportions" m={20}>
+        <Text size="xl" fw={700} mb={50}>
+          {lang === 'en' ? 'Body Proportions' : 'Proporciones Corporales'}
+        </Text>
+
         {proportionsTab.map((p) => (
           <Container mb={20} key={`tabPanel-${p.title}`}>
             <Flex justify="space-between" mb={10}>
@@ -153,6 +244,10 @@ export default function StatsDisplay() {
       </Tabs.Panel>
 
       <Tabs.Panel value="targets" m={20}>
+        <Text size="xl" fw={700} mb={50}>
+          {lang === 'en' ? 'Hypertrophy Targets' : 'Objetivos de Hipertrofia'}
+        </Text>
+
         {tagetsTab.map((t) => (
           <Container mb={20} key={`tabPanel-${t.title}`}>
             <Flex justify="space-between" mb={10}>
@@ -187,6 +282,10 @@ export default function StatsDisplay() {
       </Tabs.Panel>
 
       <Tabs.Panel value="bodyType" m={20}>
+        <Text size="xl" fw={700} mb={50}>
+          {lang === 'en' ? 'Body Type' : 'Tipo de Cuerpo'}
+        </Text>
+
         <DataList orientation="horizontal" withDivider>
           {bodytypeData.map((item) => (
             <DataList.Item key={item.label}>
@@ -213,7 +312,48 @@ export default function StatsDisplay() {
         </Group>
       </Tabs.Panel>
 
+      <Tabs.Panel value="FFMI" m={20}>
+        <Text size="xl" fw={700} mb={50}>
+          {lang === 'en' ? 'FFMI Calculator' : 'Calculadora FFMI'}
+        </Text>
+
+        {FFMITab.map((f) => (
+          <Flex key={f.method} direction="column" gap={20}>
+            <Text size="lg" fw={500}>
+              {f.method}
+            </Text>
+            <DataList orientation="vertical" withDivider>
+              {f.dataList.map((item) => (
+                <DataList.Item key={item.label}>
+                  <DataList.ItemLabel fw={700}>{item.label}</DataList.ItemLabel>
+                  <DataList.ItemValue fw={600}>{item.value}</DataList.ItemValue>
+                </DataList.Item>
+              ))}
+            </DataList>
+
+            <BulletChart
+              orientation={matches ? 'horizontal' : 'vertical'}
+              h={matches ? 100 : 800}
+              size={matches ? 60 : 100}
+              value={f.ffmi}
+              target={f.bulletChart.target}
+              ranges={FFMIBulletChartData}
+              label={
+                <Badge color={f.bulletChart.color} c="black">
+                  {f.bulletChart.label}
+                </Badge>
+              }
+              barColor="gray.8"
+            />
+          </Flex>
+        ))}
+      </Tabs.Panel>
+
       <Tabs.Panel value="measurementsToImprove" m={20}>
+        <Text size="xl" fw={700} mb={50}>
+          {lang === 'en' ? 'Improvements needed' : 'Mejoras Necesarias'}
+        </Text>
+
         {toImprove.map((i) => (
           <Container mb={20} key={`tabPanel-${i.title}`}>
             <Flex justify="space-between" mb={10}>
@@ -266,39 +406,6 @@ export default function StatsDisplay() {
           </EmptyState>
         ) : null}
       </Tabs.Panel>
-
-      <Tabs.Panel value="FFMI" m={20}>
-        {FFMITab.map((f) => (
-          <Flex key={f.method} direction="column" gap={20}>
-            <Text size="xl" fw={700}>
-              {f.method}
-            </Text>
-            <DataList orientation="vertical" withDivider>
-              {f.dataList.map((item) => (
-                <DataList.Item key={item.label}>
-                  <DataList.ItemLabel fw={700}>{item.label}</DataList.ItemLabel>
-                  <DataList.ItemValue fw={600}>{item.value}</DataList.ItemValue>
-                </DataList.Item>
-              ))}
-            </DataList>
-
-            <BulletChart
-              orientation={matches ? 'horizontal' : 'vertical'}
-              h={matches ? 100 : 800}
-              size={matches ? 60 : 100}
-              value={f.ffmi}
-              target={f.bulletChart.target}
-              ranges={FFMIBulletChartData}
-              label={
-                <Badge color={f.bulletChart.color} c="black">
-                  {f.bulletChart.label}
-                </Badge>
-              }
-              barColor="gray.8"
-            />
-          </Flex>
-        ))}
-      </Tabs.Panel>
     </Tabs>
   );
 }
@@ -307,6 +414,7 @@ function useStatsDisplay() {
   const theme = useMantineTheme();
   const [lang] = useS(store.globalLang);
   const [measurements] = useS(store.globalBodyMeasurements);
+  const [exercises] = useS(store.globalExercises)
 
   const { proportions, targets, bodyType, measurementsToImprove, FFMI } = analyzeBody(measurements);
 
@@ -676,6 +784,41 @@ function useStatsDisplay() {
     },
   ];
 
+  const groupLabels: Record<BasicGroups, { en: string; es: string }> = {
+    traps: { en: 'Traps', es: 'Trapecios' },
+    shoulders: { en: 'Shoulders', es: 'Hombros' },
+    chest: { en: 'Chest', es: 'Pecho' },
+    back: { en: 'Back', es: 'Espalda' },
+    triceps: { en: 'Triceps', es: 'Tríceps' },
+    biceps: { en: 'Biceps', es: 'Bíceps' },
+    forearms: { en: 'Forearms', es: 'Antebrazos' },
+    abs: { en: 'Abs', es: 'Abdominales' },
+    glutes: { en: 'Glutes', es: 'Glúteos' },
+    quadriceps: { en: 'Quadriceps', es: 'Cuádriceps' },
+    hipAdductor: { en: 'Hip Adductor', es: 'Aductores' },
+    hamstrings: { en: 'Hamstrings', es: 'Isquiotibiales' },
+    calves: { en: 'Calves', es: 'Pantorrillas' },
+  };
+
+  const strengthChartData: RadarChartData[] = (
+    Object.keys(groupLabels) as BasicGroups[]
+    ).map((group) => {
+      const currentLevel =
+        exercises[group]
+          .map((e) =>
+            getStrenghtLevel({ uuid: e.uuid, rm: e.rm }).percent
+          )
+          .find((percent) => percent > 0) ?? 0;
+
+      return {
+        subject: groupLabels[group][lang],
+        Current_Level: currentLevel,
+        Nivel_Actual: currentLevel,
+        Target_Level: 80,
+        Nivel_Deseado: 80,
+      };
+  });
+
   return {
     lang,
     theme,
@@ -686,5 +829,6 @@ function useStatsDisplay() {
     toImprove,
     FFMITab,
     FFMIBulletChartData,
+    strengthChartData,
   };
 }
