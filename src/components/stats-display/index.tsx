@@ -319,7 +319,15 @@ function useStatsDisplay() {
     const b = proportions[p].ideal[1];
 
     return {
-      title: p.split('To').join(' / '),
+      title: {
+        armToNeck: { en: 'Arm | Neck', es: 'Brazo | Cuello' },
+        shoulderToWaist: { en: 'Shoulder | Waist', es: 'Hombro | Cintura' },
+        calfToArm: { en: 'Calf | Arm', es: 'Pantorrilla | Brazo' },
+        forearmToArm: { en: 'Forearm | Arm', es: 'Antebrazo | Brazo' },
+        thighToCalf: { en: 'Thigh | Calf', es: 'Muslo | Pantorrilla' },
+        waistToHeight: { en: 'Waist | Height', es: 'Cintura | Altura' },
+        chestToWaist: { en: 'Chest | Waist', es: 'Pecho | Cintura' },
+      }[p][lang],
       color: status === 'below' ? 'indigo' : status === 'above' ? 'pink' : undefined,
       valueText: (lang === 'en' ? 'Value: ' : 'Valor: ') + value,
       status:
@@ -369,7 +377,17 @@ function useStatsDisplay() {
     const b = targets[t].ideal[1];
 
     return {
-      title: t,
+      title: {
+        neck: { en: 'Neck', es: 'Cuello' },
+        shoulderCircumference: { en: 'Shoulder', es: 'Hombro' },
+        chest: { en: 'Chest', es: 'Pecho' },
+        upperArm: { en: 'Arm', es: 'Brazo' },
+        forearm: { en: 'Forearm', es: 'Antebrazo' },
+        waist: { en: 'Waist', es: 'Cintura' },
+        abdomen: { en: 'Abdomen', es: 'Abdomen' },
+        thigh: { en: 'Thigh', es: 'Muslo' },
+        calf: { en: 'Calf', es: 'Pantorrilla' },
+      }[t][lang],
       color: status === 'below' ? 'indigo' : status === 'above' ? 'pink' : undefined,
       valueText: (lang === 'en' ? 'Value: ' : 'Valor: ') + value,
       status:
