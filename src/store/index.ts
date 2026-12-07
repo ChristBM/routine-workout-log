@@ -16,6 +16,7 @@ export type StoreType = {
       startTime: string;
     };
     readonly key: 'global-today';
+    persist?: boolean;
   };
   globalTodaysWorkout: {
     value: {
@@ -80,6 +81,7 @@ export const store: StoreType = {
       startTime: '',
     },
     key: 'global-today',
+    persist: true,
   },
   globalTodaysWorkout: {
     value: {
