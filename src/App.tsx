@@ -88,9 +88,9 @@ export default function App() {
       <Space h="xl" />
       <Space h="xl" />
 
-      <UpdateModal />
-
       <StatsDisplay />
+
+      <UpdateModal />
     </div>
   );
 }

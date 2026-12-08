@@ -13,95 +13,33 @@ import {
   SHOULDERS,
   TRAPS,
   TRICEPS,
+  type TrainingStats,
   type UUIDAllowed,
 } from './workouts';
 
-interface ExerciseData {
-  uuid: UUIDAllowed;
-  rm: number;
-}
+export type BasicGroupsExercises = Record<BasicGroups, TrainingStats[]>;
 
-export type BasicGroupsExercises = Record<BasicGroups, ExerciseData[]>;
+const exercisesByGroup = {
+  traps: TRAPS,
+  shoulders: SHOULDERS,
+  chest: CHEST,
+  back: BACK,
+  triceps: TRICEPS,
+  biceps: BICEPS,
+  forearms: FOREARMS,
+  abs: ABS,
+  glutes: GLUTES,
+  quadriceps: QUADRICEPS,
+  hipAdductor: HIPADDUCTOR,
+  hamstrings: HAMSTRINGS,
+  calves: CALVES,
+} satisfies Record<BasicGroups, { uuid: UUIDAllowed; rm: number }[]>;
 
 export function getGlobalExercises(): BasicGroupsExercises {
-  return {
-    traps: TRAPS.map((i) => {
-      return {
-        uuid: i.uuid,
-        rm: i.rm,
-      };
-    }),
-    shoulders: SHOULDERS.map((i) => {
-      return {
-        uuid: i.uuid,
-        rm: i.rm,
-      };
-    }),
-    chest: CHEST.map((i) => {
-      return {
-        uuid: i.uuid,
-        rm: i.rm,
-      };
-    }),
-    back: BACK.map((i) => {
-      return {
-        uuid: i.uuid,
-        rm: i.rm,
-      };
-    }),
-    triceps: TRICEPS.map((i) => {
-      return {
-        uuid: i.uuid,
-        rm: i.rm,
-      };
-    }),
-    biceps: BICEPS.map((i) => {
-      return {
-        uuid: i.uuid,
-        rm: i.rm,
-      };
-    }),
-    forearms: FOREARMS.map((i) => {
-      return {
-        uuid: i.uuid,
-        rm: i.rm,
-      };
-    }),
-    abs: ABS.map((i) => {
-      return {
-        uuid: i.uuid,
-        rm: i.rm,
-      };
-    }),
-    glutes: GLUTES.map((i) => {
-      return {
-        uuid: i.uuid,
-        rm: i.rm,
-      };
-    }),
-    quadriceps: QUADRICEPS.map((i) => {
-      return {
-        uuid: i.uuid,
-        rm: i.rm,
-      };
-    }),
-    hipAdductor: HIPADDUCTOR.map((i) => {
-      return {
-        uuid: i.uuid,
-        rm: i.rm,
-      };
-    }),
-    hamstrings: HAMSTRINGS.map((i) => {
-      return {
-        uuid: i.uuid,
-        rm: i.rm,
-      };
-    }),
-    calves: CALVES.map((i) => {
-      return {
-        uuid: i.uuid,
-        rm: i.rm,
-      };
-    }),
-  };
+  return Object.fromEntries(
+    Object.entries(exercisesByGroup).map(([group, exercises]) => [
+      group,
+      exercises.map(({ uuid, rm, naturalReps }) => ({ uuid, rm, naturalReps })),
+    ])
+  ) as BasicGroupsExercises;
 }

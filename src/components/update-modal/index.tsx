@@ -12,6 +12,7 @@ import {
   useMantineTheme,
   type NumberInputHandlers,
 } from '@mantine/core';
+import type { BasicGroups } from '@/constants/training';
 import type { TrainingStats } from '@/constants/workouts';
 import { calcRM, type AllowedReps } from '@/functions/rm';
 import { store } from '@/store';
@@ -151,7 +152,7 @@ function useUpdateModal() {
   const [lang] = useS(store.globalLang);
   const [{ workouts }] = useS(store.globalTodaysWorkout);
   const [{ show, modalData }, setModalState] = useS(store.globalUpdateModal);
-  const [trainingUpdates, setTrainingUpdates] = useS(store.globalTrainingUpdates);
+  const [exercises, setExercises] = useS(store.globalExercises);
 
   const handleSaveUpdates = () => {
     let newChange: TrainingStats = {
@@ -168,19 +169,14 @@ function useUpdateModal() {
       };
     }
 
-    workouts.forEach((w) => {
-      const oldMarks = trainingUpdates[w] ?? [];
+    const wo = modalData.id.split('-')[0] as BasicGroups;
 
-      const updated = oldMarks.map((e) => {
-        if (e.uuid === newChange.uuid) {
-          return newChange.naturalReps ? { ...newChange, rm: e.rm } : { ...newChange };
-        }
+    if (workouts.includes(wo)) {
+      const arr = exercises[wo];
+      const arrUpd = arr.map((e) => (e.uuid === modalData.id ? { ...newChange } : e));
 
-        return e;
-      });
-
-      setTrainingUpdates({ [w]: updated });
-    });
+      setExercises({ [wo]: arrUpd });
+    }
 
     setModalState({ show: false });
   };
