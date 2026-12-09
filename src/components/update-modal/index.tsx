@@ -12,9 +12,9 @@ import {
   useMantineTheme,
   type NumberInputHandlers,
 } from '@mantine/core';
-import type { BasicGroups } from '@/constants/training';
 import type { TrainingStats } from '@/constants/workouts';
 import { calcRM, type AllowedReps } from '@/functions/rm';
+import type { BasicGroups } from '@/functions/training-builder';
 import { store } from '@/store';
 
 export default function UpdateModal() {

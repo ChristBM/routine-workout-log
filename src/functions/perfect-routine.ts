@@ -1,6 +1,7 @@
 import type { PerfectRoutine, WeekDay } from '@/constants/man-routine';
-import type { MuscleGroup } from '@/constants/training';
 import type { TrainingSet } from '@/constants/workouts';
+import type { WorkoutRoutines } from '@/functions/training-builder';
+import { trainingAdvice } from './rm';
 
 export type PerfectRoutineArgs = {
   routine: Partial<Record<WeekDay, PerfectRoutine>>;
@@ -20,12 +21,15 @@ export function perfectRoutine({ routine }: PerfectRoutineArgs): TrainingSet[] {
 
   const x = workout.reduce((acc, cur) => {
     const muscle = cur.uuid.split('-')[0];
-    const adj = adjustments[muscle as MuscleGroup];
+    const adj = adjustments[muscle as WorkoutRoutines];
     const isIncluded = adj?.find((a) => a.uuid === cur.uuid);
 
     if (isIncluded && isIncluded.sets) {
-      const Stimes = [...cur.effective.strength.times];
-      const Htimes = [...cur.effective.hypertrophy.times];
+      const effStrength = trainingAdvice({ rm: cur.rm, ...cur.effective.strength });
+      const effHypertrophy = trainingAdvice({ rm: cur.rm, ...cur.effective.hypertrophy });
+
+      const Stimes = [...effStrength.times];
+      const Htimes = [...effHypertrophy.times];
 
       if (Stimes.length > isIncluded.sets) {
         Stimes.pop();
@@ -39,10 +43,6 @@ export function perfectRoutine({ routine }: PerfectRoutineArgs): TrainingSet[] {
 
       const wCopy: TrainingSet = {
         ...cur,
-        effective: {
-          strength: { ...cur.effective.strength, times: Stimes, sets: isIncluded.sets },
-          hypertrophy: { ...cur.effective.hypertrophy, times: Htimes, sets: isIncluded.sets },
-        },
       };
 
       acc.push(wCopy);

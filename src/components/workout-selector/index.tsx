@@ -1,15 +1,15 @@
 import { useEffect } from 'react';
-import { BarbellIcon, LockIcon, LockOpenIcon, PlusIcon } from '@phosphor-icons/react';
+import { BarbellIcon, InfoIcon, LockIcon, LockOpenIcon, PlusIcon } from '@phosphor-icons/react';
 import { useS } from 'use-s-react';
 import { Blockquote, Button, Group, MultiSelect, Select, Switch, Text } from '@mantine/core';
-import type { MuscleGroup } from '@/constants/training';
 import type { SetType } from '@/functions/rm';
+import type { WorkoutRoutines } from '@/functions/training-builder';
 import { store } from '@/store';
 import type { Lang } from '@/store/types';
 import s from './workout-selector.module.css';
 
 interface WorkoutItem {
-  value: MuscleGroup;
+  value: WorkoutRoutines;
   label: string;
 }
 
@@ -140,11 +140,21 @@ export default function WorkoutSelector() {
     setIsAuto,
     setSelected,
     handleAddWorkout,
+    setTodaysWorkout,
   } = useWorkoutSelector();
 
   return (
     <div className={s.selectorContainer}>
-      <Blockquote color="green" iconSize={38} cite="" icon={icon} mt="xl">
+      <Blockquote
+        color="green"
+        iconSize={38}
+        cite=""
+        icon={<InfoIcon />}
+        mt="xl"
+        mr={5}
+        ml={5}
+        textWrap="balance"
+      >
         <Text>
           {
             {
@@ -199,6 +209,7 @@ export default function WorkoutSelector() {
             disabled={locked}
             leftSection={icon}
             clearable
+            onClear={() => setTodaysWorkout({ workouts: [] })}
             searchable
             value={value[0]}
             onChange={(val) => (val ? setValue([val]) : setValue([]))}
@@ -209,6 +220,7 @@ export default function WorkoutSelector() {
             placeholder={MULTI_SELECT[lang][1]}
             data={CUSTOM_WORKOUT[lang]}
             nothingFoundMessage={MULTI_SELECT[lang][2]}
+            onClear={() => setTodaysWorkout({ workouts: [] })}
             clearable
             searchable
             withPillsReorder
@@ -263,15 +275,18 @@ export default function WorkoutSelector() {
   );
 }
 
+const inintialValue: WorkoutRoutines[] = [];
+
 function useWorkoutSelector() {
-  const [value, setValue] = useS<MuscleGroup[]>([]);
-  const [locked, setLock] = useS(false);
   const [lang] = useS(store.globalLang);
-  const [{ today }] = useS(store.globalToday);
-  const [{ day, workouts }, setTodaysWorkout] = useS(store.globalTodaysWorkout);
-  const [{ setType }, setSelected] = useS(store.globalSelectedExercises);
+  const [today] = useS(store.globalToday);
   const [_, setActive] = useS(store.globalActive);
+  const [{ setType }, setSelected] = useS(store.globalSelectedExercises);
+  const [{ day, workouts }, setTodaysWorkout] = useS(store.globalTodaysWorkout);
+
+  const [locked, setLock] = useS(false);
   const [isAuto, setIsAuto] = useS(true);
+  const [value, setValue] = useS(inintialValue);
 
   const handleAddWorkout = () => {
     setTodaysWorkout({ workouts: value });
@@ -301,5 +316,6 @@ function useWorkoutSelector() {
     setIsAuto,
     setSelected,
     handleAddWorkout,
+    setTodaysWorkout,
   };
 }

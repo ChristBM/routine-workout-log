@@ -1,4 +1,3 @@
-import type { MuscleGroup } from '@/constants/training';
 import {
   ABS,
   BACK,
@@ -17,6 +16,7 @@ import {
   type UUIDAllowed,
 } from '@/constants/workouts';
 import type { NumberOfEffectiveSets, SetType } from '@/functions/rm';
+import type { WorkoutRoutines } from '@/functions/training-builder';
 
 export type WeekDay =
   | 'monday'
@@ -29,8 +29,10 @@ export type WeekDay =
 
 export interface PerfectRoutine {
   workout: TrainingSet[];
-  adjustments: Partial<Record<MuscleGroup, { uuid: UUIDAllowed; sets: NumberOfEffectiveSets }[]>>;
-  body: MuscleGroup[];
+  adjustments: Partial<
+    Record<WorkoutRoutines, { uuid: UUIDAllowed; sets: NumberOfEffectiveSets }[]>
+  >;
+  body: WorkoutRoutines[];
   setType: SetType;
 }
 

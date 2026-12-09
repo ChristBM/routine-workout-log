@@ -3,8 +3,8 @@ import { BodyChart, ViewSide, type BodyPartState, MUSCLE_GROUPS } from 'body-mus
 import { useS } from 'use-s-react';
 import { Grid, Text } from '@mantine/core';
 import { MAN_3DAYS, MAN_4DAYS, MAN_ROUTINE, type WeekDay } from '@/constants/man-routine';
-import type { MuscleGroup } from '@/constants/training';
 import { WOMAN_ROUTINE } from '@/constants/woman-routine';
+import type { WorkoutRoutines } from '@/functions/training-builder';
 import { store } from '@/store';
 
 export type GraphMuscleGroup =
@@ -17,7 +17,7 @@ export type GraphMuscleGroup =
   | 'Legs'
   | 'Hands & Feet';
 
-const GraphMuscleGroup: Partial<Record<MuscleGroup, GraphMuscleGroup>> = {
+const GraphMuscleGroup: Partial<Record<WorkoutRoutines, GraphMuscleGroup>> = {
   neck: 'Head & Neck',
   traps: 'Shoulders',
   shoulders: 'Shoulders',
@@ -27,14 +27,10 @@ const GraphMuscleGroup: Partial<Record<MuscleGroup, GraphMuscleGroup>> = {
   biceps: 'Arms',
   forearms: 'Arms',
   abs: 'Abdominals',
-  obliques: 'Abdominals',
-  lowerBack: 'Back',
   glutes: 'Back',
-  thighs: 'Legs',
   quadriceps: 'Legs',
   hipAdductor: 'Legs',
   hamstrings: 'Legs',
-  tibialis: 'Legs',
   calves: 'Legs',
 };
 
@@ -98,45 +94,9 @@ export default function BodyMap() {
               .toLowerCase();
             return MAN_3DAYS[dayName as WeekDay]?.body ?? [];
           }
-          if (w === 'M1') {
-            return ['chest', 'triceps', 'quadriceps', 'hipAdductor'];
-          }
-          if (w === 'M2') {
-            return ['back', 'biceps', 'hamstrings', 'calves'];
-          }
-          if (w === 'M3') {
-            return ['shoulders', 'traps', 'glutes', 'forearms'];
-          }
-          if (w === 'W1') {
-            return ['glutes', 'hamstrings', 'calves', 'back', 'triceps'];
-          }
-          if (w === 'W2') {
-            return ['quadriceps', 'hipAdductor', 'abs', 'chest', 'biceps'];
-          }
-          if (w === 'W3') {
-            return ['shoulders', 'traps', 'forearms'];
-          }
-          // if (w === 'running') {
-          //   return ['thighs'];
-          // }
-          // if (w === 'stair') {
-          //   return ['thighs'];
-          // }
-          // if (w === 'rowing') {
-          //   return ['thighs'];
-          // }
-          // if (w === 'boxing') {
-          //   return ['thighs'];
-          // }
-          // if (w === 'cycling') {
-          //   return ['thighs'];
-          // }
-          // if (w === 'swimming') {
-          //   return ['thighs'];
-          // }
           return w;
         })
-        .flat(1) as MuscleGroup[];
+        .flat(1) as WorkoutRoutines[];
 
       const ids = newWorkouts
         .map((w) => {
@@ -159,22 +119,8 @@ export default function BodyMap() {
             if (w === 'abs') {
               return m.includes('abs') || m.includes('obliques');
             }
-            if (w === 'obliques') {
-              return m.includes('obliques');
-            }
-            if (w === 'lowerBack') {
-              return m.includes('lower');
-            }
             if (w === 'glutes') {
               return m.includes('gluteus');
-            }
-            if (w === 'thighs') {
-              return (
-                m.includes('hip') ||
-                m.includes('adductors') ||
-                m.includes('quads') ||
-                m.includes('hamstrings')
-              );
             }
             if (w === 'quadriceps') {
               return m.includes('quads');
@@ -185,9 +131,7 @@ export default function BodyMap() {
             if (w === 'hamstrings') {
               return m.includes('hamstrings');
             }
-            if (w === 'tibialis') {
-              return m.includes('tibialis');
-            }
+
             if (w === 'calves') {
               return m.includes('calves') || m.includes('tibialis');
             }
@@ -215,6 +159,9 @@ export default function BodyMap() {
 
       chartFrontRef.current?.update({ bodyState: muscles });
       chartBackRef.current?.update({ bodyState: muscles });
+    } else {
+      chartFrontRef.current?.update({ bodyState: {} });
+      chartBackRef.current?.update({ bodyState: {} });
     }
   }, [workouts]);
 

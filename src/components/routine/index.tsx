@@ -12,7 +12,7 @@ import {
   Space,
 } from '@mantine/core';
 import type { TrainingSet, UUIDAllowed } from '@/constants/workouts';
-import { calcApprox, type AllowedReps } from '@/functions/rm';
+import { calcApprox, trainingAdvice, type AllowedReps } from '@/functions/rm';
 import { store } from '@/store';
 import s from './routine.module.css';
 
@@ -139,7 +139,7 @@ function useRoutine() {
   const theme = useMantineTheme();
   const [lang] = useS(store.globalLang);
   const [training] = useS(store.globalTraining);
-  const [_, setTime] = useS(store.globalToday);
+  const [_, setTime] = useS(store.globalTrainingTime);
   const [{ workouts }, setWorkouts] = useS(store.globalTodaysWorkout);
   const [{ selected, setType, showActionBar }, setSelected] = useS(store.globalSelectedExercises);
   const [active, setActive] = useS(store.globalActive);
@@ -157,7 +157,7 @@ function useRoutine() {
           hour12: true,
         })
         .toLowerCase();
-      setTime((prev) => ({ ...prev, startTime: now }));
+      setTime(now);
     }
 
     setSeconds(times[active]);
@@ -185,7 +185,7 @@ function useRoutine() {
       })
       .toLowerCase();
 
-    setTime((prev) => ({ ...prev, startTime: `${prev.startTime} -- ${now}` }));
+    setTime((prev) => `${prev} -- ${now}`);
 
     setWorkouts({ workouts: [] });
     setSelected({ selected: [], showActionBar: false });
@@ -201,16 +201,7 @@ function useRoutine() {
 
   useEffect(() => {
     if (selected.length >= 1 && workouts.length >= 1) {
-      const flattedTraining = workouts
-        .map((w) => {
-          if (training[w]) {
-            return training[w];
-          }
-          return [];
-        })
-        .flat(1);
-
-      const selectedTraining = flattedTraining.filter((t) => selected.includes(t.uuid));
+      const selectedTraining = training.filter((t) => selected.includes(t.uuid));
 
       const sortedTraining = selected.map(
         (s) => selectedTraining.find((item) => item.uuid === s) as TrainingSet
@@ -218,22 +209,19 @@ function useRoutine() {
 
       const processedInformation = sortedTraining
         .map((t, index) => {
+          const eff = trainingAdvice({ rm: t.rm, ...t.effective[setType] });
           const aArr = t.approximation ? Array.from({ length: t.approximation }, () => 'a') : [];
-          const eArr =
-            setType === 'hypertrophy'
-              ? Array.from({ length: t.effective.hypertrophy.sets }, () => 'e')
-              : Array.from({ length: t.effective.strength.sets }, () => 'e');
-          const originalTimes =
-            setType === 'hypertrophy' ? t.effective.hypertrophy.times : t.effective.strength.times;
+          const eArr = Array.from({ length: eff.sets }, () => 'e');
+          const originalTimes = eff.times;
 
           const arr = [...aArr, ...eArr];
           const tstep = arr.map((ts, idx) => ({
             id: t.uuid,
             description: t.name[lang],
-            drop: t.dropSets && ts === 'e' ? t.effective[setType].drop : undefined,
+            drop: t.dropSets && ts === 'e' ? eff.drop : undefined,
             label: t.naturalReps
               ? `Natural: ${t.naturalReps} reps`
-              : `${ts === 'a' ? apprTranslation[lang] + calcApprox({ rm: t.rm }).text : effeTranslation[lang] + t.effective[setType].text}`,
+              : `${ts === 'a' ? apprTranslation[lang] + calcApprox({ rm: t.rm }).text : effeTranslation[lang] + eff.text}`,
             nextRest: ts === 'a' ? 60 : originalTimes[0],
             isEffective:
               (ts === 'e' &&
@@ -243,8 +231,8 @@ function useRoutine() {
                     arr[idx - 1] !== 'e'))) ||
               (ts === 'e' && idx === 0),
             modalData: {
-              reps: t.effective[setType].reps,
-              weight: t.effective[setType].weight,
+              reps: eff.reps,
+              weight: eff.weight,
               unit: 'LB',
               naturalReps: t.naturalReps,
             },

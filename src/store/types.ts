@@ -14,6 +14,7 @@ export interface SetImprovement {
 
 export interface BodyMeasurements {
   height: number; // ft
+  weight: number; // lb
   neck: number; // in
   upperArm: number; // in
   forearm: number; // in
@@ -24,18 +25,4 @@ export interface BodyMeasurements {
   abdomen: number; // in
   thigh: number; // in
   calf: number; // in
-
-  shoulderWidth: number; // in
-  biacromialWidth: number; // in
-  hipBoneWidth: number; // in
-  hipCircumference: number; // in
-  ankle: number; // in
-
-  weight: number; // lb
-}
-
-export interface FemaleBodyMeasurements extends BodyMeasurements {
-  bust: number; // in
-  underbust: number; // in
-  buttockCircumference: number; // in
 }

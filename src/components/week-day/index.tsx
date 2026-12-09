@@ -8,14 +8,14 @@ const WEEK_DAYS = {
 };
 
 export default function WeekDay() {
-  const { theme, lang, today, startTime } = useWeekDay();
+  const { theme, lang, today, trainingTime } = useWeekDay();
 
   return (
     <div>
       {WEEK_DAYS[lang][today.getDay()]}
       <Space />
       <Text size="xs" style={{ color: theme.colors.neonGreen[9] }}>
-        {startTime}
+        {trainingTime}
       </Text>
     </div>
   );
@@ -24,12 +24,13 @@ export default function WeekDay() {
 function useWeekDay() {
   const theme = useMantineTheme();
   const [lang] = useS(store.globalLang);
-  const [{ today, startTime }] = useS(store.globalToday);
+  const [today] = useS(store.globalToday);
+  const [trainingTime] = useS(store.globalTrainingTime);
 
   return {
     theme,
     lang,
     today,
-    startTime,
+    trainingTime,
   };
 }

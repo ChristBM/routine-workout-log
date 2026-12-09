@@ -11,12 +11,14 @@ type CalcRMArgs = {
   isNatural?: boolean;
 };
 
-type TrainingAdviceArgs = {
-  rm: number;
+export interface TrainingAdvicePartialArgs {
   setType: SetType;
   rest: TimeOfRestBetweenSets;
   sets: NumberOfEffectiveSets;
-};
+}
+interface TrainingAdviceArgs extends TrainingAdvicePartialArgs {
+  rm: number;
+}
 
 export type TrainingAdvice = {
   reps: AllowedReps;

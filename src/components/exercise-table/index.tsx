@@ -12,12 +12,42 @@ import {
   Image,
 } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
-import { getStrenghtLevel } from '@/constants/strenght-level';
-import { GripTranslation, MuscleGroupTranslation, type MuscleGroup } from '@/constants/training';
 import type { Grip } from '@/constants/workouts';
+import { getStrenghtLevel } from '@/functions/get-strenght-level';
+import { trainingAdvice } from '@/functions/rm';
+import type { WorkoutRoutines } from '@/functions/training-builder';
 import { store } from '@/store';
 import RmShower from './rm-shower';
 import s from './exercise-table.module.css';
+
+export const MuscleGroupTranslation: Record<WorkoutRoutines, string> = {
+  WOMAN: 'MUJER',
+  MAN: '5-DIAS',
+  MAN4DAYS: '4-DIAS Viernes-Off',
+  MAN4DAYSWEDNESDAYOFF: '4-DIAS Miercoles-Off',
+  MAN3DAYS: '3-DIAS',
+
+  neck: 'cuello',
+  traps: 'trapecios',
+  shoulders: 'hombros',
+  chest: 'pecho',
+  back: 'espalda',
+  triceps: 'tríceps',
+  biceps: 'bíceps',
+  forearms: 'antebrazos',
+  abs: 'abdominales',
+  glutes: 'glúteos',
+  quadriceps: 'cuádriceps',
+  hipAdductor: 'aductores',
+  hamstrings: 'isquiotibiales',
+  calves: 'pantorrillas',
+};
+
+export const GripTranslation: Record<Grip, string> = {
+  pronated: 'pronado (se miran los nudillos)',
+  supinated: 'supinado (se miran los dedos)',
+  neutral: 'neutro (de lado)',
+};
 
 const columns = {
   en: [
@@ -49,45 +79,53 @@ export default function ExerciseTable() {
 
   return (
     <div className={s.tabContainer}>
-      <ScrollArea scrollbars="x">
-        <Collapse expanded={expanded} transitionDuration={1000} transitionTimingFunction="linear">
-          {workouts.map((g) => (
-            <Table
-              stickyHeader
-              captionSide="top"
-              withTableBorder
-              withColumnBorders
-              highlightOnHover
-              data={getData(g)}
-              key={g}
-              style={{ marginBlockEnd: '20px' }}
-              borderColor={theme.colors.neonGreen[9]}
-              verticalSpacing="md"
-              styles={{
-                td: {
-                  maxWidth: 'max-content',
-                  whiteSpace: 'nowrap',
-                },
-                caption: {
-                  textAlign: 'left',
-                },
-              }}
-            />
-          ))}
-        </Collapse>
-      </ScrollArea>
+      {workouts.length ? (
+        <>
+          <ScrollArea scrollbars="x">
+            <Collapse
+              expanded={expanded}
+              transitionDuration={1000}
+              transitionTimingFunction="linear"
+            >
+              <Table
+                data={getData()}
+                stickyHeader
+                captionSide="top"
+                withTableBorder
+                withColumnBorders
+                highlightOnHover
+                style={{ marginBlockEnd: '20px' }}
+                borderColor={theme.colors.neonGreen[9]}
+                verticalSpacing="md"
+                styles={{
+                  td: {
+                    maxWidth: 'max-content',
+                    whiteSpace: 'nowrap',
+                  },
+                  caption: {
+                    textAlign: 'left',
+                  },
+                }}
+              />
+            </Collapse>
+          </ScrollArea>
 
-      <Group justify="center" gap="xl">
-        {workouts.length ? (
-          <Button onClick={toggle}>
-            {lang === 'en' ? 'Show/Hide Table' : 'Ver/Ocultar Tabla'}
-          </Button>
-        ) : lang === 'en' ? (
-          'Select the muscle groups you want to work on ↑'
-        ) : (
-          'Selecciona los grupos musculares que quieres trabajar ↑'
-        )}
-      </Group>
+          <Group justify="center" gap="xl">
+            <Button onClick={toggle}>
+              {lang === 'en' ? 'Show/Hide Table' : 'Ver/Ocultar Tabla'}
+            </Button>
+          </Group>
+        </>
+      ) : (
+        <Group justify="center" gap="xl">
+          {
+            {
+              en: 'Select the muscle groups or routine you want to work on ↑',
+              es: 'Selecciona los grupos musculares o entrenamiento que quieres trabajar ↑',
+            }[lang]
+          }
+        </Group>
+      )}
     </div>
   );
 }
@@ -101,90 +139,95 @@ function useExerciseTable() {
 
   const [expanded, { toggle }] = useDisclosure(true);
 
-  const getBodysTable = (g: MuscleGroup) => {
-    if (training && Object.keys(training).includes(g)) {
-      const body = training[g]?.map((group, idx) => {
-        const arr = [
-          <Checkbox
-            size="md"
-            key={`check-box-${group.uuid}-${idx}`}
-            aria-label="Select row"
-            checked={selected.includes(group.uuid)}
-            onChange={(event) =>
-              setSelected({
-                selected: event.currentTarget.checked
-                  ? [...selected, group.uuid]
-                  : selected.filter((position) => position !== group.uuid),
-              })
-            }
-          />,
-          selected.length ? selected.findIndex((i) => i === group.uuid) + 1 : idx + 1,
-          <Group justify="center" key={`group-${group.uuid}-${idx}`}>
-            <Image
-              h={50}
-              w="auto"
-              fit="contain"
-              src={group.icon ?? ''}
-              style={{ backgroundColor: theme.colors.neonGreen[7], padding: '5px' }}
-            />
-          </Group>,
-          group.name[lang],
-          <RmShower
-            key={`rm-btn-${group.uuid}`}
-            text={group.naturalReps ? `${group.naturalReps} reps` : `${group.rm} ` + `LB`}
-            modalData={{
-              id: group.uuid,
-              reps: group.effective[setType].reps,
-              weight: group.effective[setType].weight,
-              naturalReps: group.naturalReps,
-            }}
-          />,
-          getStrenghtLevel({ uuid: group.uuid, rm: group.rm, lang }).text,
-          group.approximation || '・',
-          setType === 'hypertrophy'
-            ? group.effective.hypertrophy.sets
-            : group.effective.strength.sets,
-          lang === 'en' && group.grip ? group.grip : GripTranslation[group.grip as Grip] || '・',
-          group.description,
-        ];
+  const getBodysTable = () => {
+    const body = training.map((exercise, idx) => {
+      const arr = [
+        <Checkbox
+          size="md"
+          key={`check-box-${exercise.uuid}-${idx}`}
+          aria-label="Select row"
+          checked={selected.includes(exercise.uuid)}
+          onChange={(event) =>
+            setSelected({
+              selected: event.currentTarget.checked
+                ? [...selected, exercise.uuid]
+                : selected.filter((position) => position !== exercise.uuid),
+            })
+          }
+        />,
+        selected.length ? selected.findIndex((i) => i === exercise.uuid) + 1 : idx + 1,
+        <Group justify="center" key={`exercise-${exercise.uuid}-${idx}`}>
+          <Image
+            h={50}
+            w="auto"
+            fit="contain"
+            src={exercise.icon ?? ''}
+            style={{ backgroundColor: theme.colors.neonGreen[7], padding: '5px' }}
+          />
+        </Group>,
+        exercise.name[lang],
+        <RmShower
+          key={`rm-btn-${exercise.uuid}`}
+          text={exercise.naturalReps ? `${exercise.naturalReps} reps` : `${exercise.rm} ` + `LB`}
+          modalData={(function () {
+            const eff = trainingAdvice({ rm: exercise.rm, ...exercise.effective[setType] });
+            return {
+              id: exercise.uuid,
+              reps: eff.reps,
+              weight: eff.weight,
+              naturalReps: exercise.naturalReps,
+            };
+          })()}
+        />,
+        getStrenghtLevel({ uuid: exercise.uuid, rm: exercise.rm, lang }).text,
+        exercise.approximation || '・',
+        (function () {
+          const eff = trainingAdvice({ rm: exercise.rm, ...exercise.effective[setType] });
+          return eff.sets;
+        })(),
+        lang === 'en' && exercise.grip
+          ? exercise.grip
+          : GripTranslation[exercise.grip as Grip] || '・',
+        exercise.description,
+      ];
 
-        return arr;
-      });
+      return arr;
+    });
 
-      const captionText =
-        lang === 'en' ? 'Training program for: ' : 'Programa de entrenamiento de: ';
-      const muscularGroup = lang === 'en' ? g : MuscleGroupTranslation[g];
-
-      return { body, caption: captionText + muscularGroup };
-    }
+    const captionText = { en: 'Training program for: ', es: 'Programa de entrenamiento de: ' }[
+      lang
+    ];
+    const muscularGroup =
+      lang === 'en'
+        ? workouts.join(' - ')
+        : workouts.map((w) => MuscleGroupTranslation[w]).join(' - ');
+    return { body, caption: captionText + muscularGroup };
   };
 
-  const getData = (g: MuscleGroup) => {
-    if (training && Object.keys(training).includes(g)) {
-      const tableData: TableData = {
-        head: [
-          <Checkbox
-            size="md"
-            key="check-box-select-all"
-            aria-label="Select all"
-            checked={selected.length === training[g]?.length}
-            indeterminate={selected.length > 0 && selected.length !== training[g]?.length}
-            onChange={() =>
-              setSelected({
-                selected:
-                  selected.length === training[g]?.length
-                    ? []
-                    : (training[g]?.map((group) => group.uuid) as string[]),
-              })
-            }
-          />,
-          ...columns[lang],
-        ],
-        ...getBodysTable(g),
-      };
+  const getData = () => {
+    const tableData: TableData = {
+      head: [
+        <Checkbox
+          size="md"
+          key="check-box-select-all"
+          aria-label="Select all"
+          checked={selected.length === training.length}
+          indeterminate={selected.length > 0 && selected.length !== training.length}
+          onChange={() =>
+            setSelected({
+              selected:
+                selected.length === training.length
+                  ? []
+                  : (training.map((exercise) => exercise.uuid) as string[]),
+            })
+          }
+        />,
+        ...columns[lang],
+      ],
+      ...getBodysTable(),
+    };
 
-      return tableData;
-    }
+    return tableData;
   };
 
   useEffect(() => {

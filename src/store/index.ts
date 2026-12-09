@@ -1,7 +1,7 @@
-import { getGlobalExercises, type BasicGroupsExercises } from '@/constants/get-global-workouts';
-import { INITIAL_UPDATES, TRAINING, type MuscleGroup } from '@/constants/training';
-import type { TrainingStats, TrainingSet } from '@/constants/workouts';
+import type { TrainingSet } from '@/constants/workouts';
+import { getGlobalExercises, type BasicGroupsExercises } from '@/functions/get-global-workouts';
 import type { SetType } from '@/functions/rm';
+import { type WorkoutRoutines } from '@/functions/training-builder';
 import type { BodyMeasurements, Lang, SetImprovement } from './types';
 
 export type StoreType = {
@@ -11,17 +11,18 @@ export type StoreType = {
     persist?: boolean;
   };
   globalToday: {
-    value: {
-      today: Date;
-      startTime: string;
-    };
+    value: Date;
     readonly key: 'global-today';
+  };
+  globalTrainingTime: {
+    value: string;
+    readonly key: 'global-training-time';
     persist?: boolean;
   };
   globalTodaysWorkout: {
     value: {
       day: string;
-      workouts: MuscleGroup[];
+      workouts: WorkoutRoutines[];
     };
     readonly key: 'global-todays-workout';
     persist?: boolean;
@@ -36,19 +37,8 @@ export type StoreType = {
     persist?: boolean;
   };
   globalTraining: {
-    value: Partial<Record<MuscleGroup, TrainingSet[]>>;
+    value: TrainingSet[];
     readonly key: 'global-training';
-    persist?: boolean;
-  };
-  globalTrainingUpdates: {
-    value: Partial<Record<MuscleGroup, TrainingStats[]>>;
-    readonly key: 'global-training-updates';
-    persist?: boolean;
-  };
-  globalActive: {
-    value: number;
-    readonly key: 'global-active';
-    persist?: boolean;
   };
   globalUpdateModal: {
     value: {
@@ -57,14 +47,19 @@ export type StoreType = {
     };
     readonly key: 'global-update-modal';
   };
-  globalBodyMeasurements: {
-    value: BodyMeasurements;
-    readonly key: 'global-body-measurements';
-    persist?: boolean;
-  };
   globalExercises: {
     value: BasicGroupsExercises;
     readonly key: 'global-exercises';
+    persist?: boolean;
+  };
+  globalActive: {
+    value: number;
+    readonly key: 'global-active';
+    persist?: boolean;
+  };
+  globalBodyMeasurements: {
+    value: BodyMeasurements;
+    readonly key: 'global-body-measurements';
     persist?: boolean;
   };
 };
@@ -76,11 +71,12 @@ export const store: StoreType = {
     persist: true,
   },
   globalToday: {
-    value: {
-      today: new Date(),
-      startTime: '',
-    },
+    value: new Date(),
     key: 'global-today',
+  },
+  globalTrainingTime: {
+    value: '',
+    key: 'global-training-time',
     persist: true,
   },
   globalTodaysWorkout: {
@@ -101,19 +97,8 @@ export const store: StoreType = {
     persist: true,
   },
   globalTraining: {
-    value: TRAINING,
+    value: [],
     key: 'global-training',
-    persist: false,
-  },
-  globalTrainingUpdates: {
-    value: INITIAL_UPDATES,
-    key: 'global-training-updates',
-    persist: true,
-  },
-  globalActive: {
-    value: 0,
-    key: 'global-active',
-    persist: true,
   },
   globalUpdateModal: {
     value: {
@@ -126,6 +111,16 @@ export const store: StoreType = {
       },
     },
     key: 'global-update-modal',
+  },
+  globalExercises: {
+    value: getGlobalExercises(),
+    key: 'global-exercises',
+    persist: true,
+  },
+  globalActive: {
+    value: 0,
+    key: 'global-active',
+    persist: true,
   },
   globalBodyMeasurements: {
     value: {
@@ -141,19 +136,8 @@ export const store: StoreType = {
       abdomen: 0, // in
       thigh: 0, // in
       calf: 0, // in
-
-      hipCircumference: 0, // in
-      shoulderWidth: 0, // in
-      biacromialWidth: 0, // in
-      hipBoneWidth: 0, // in
-      ankle: 0, // in
     },
     key: 'global-body-measurements',
-    persist: true,
-  },
-  globalExercises: {
-    value: getGlobalExercises(),
-    key: 'global-exercises',
     persist: true,
   },
 } as const;

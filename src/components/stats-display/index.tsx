@@ -30,13 +30,14 @@ import {
   EmptyState,
 } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
-import { getStrenghtLevel, LEVELS, Levels } from '@/constants/strenght-level';
-import type { BasicGroups } from '@/constants/training';
+import { LEVELS, Levels } from '@/constants/strenght-level';
 import {
   analyzeBody,
   type BodyRatioType,
   type TagetMusclesType,
 } from '@/functions/body-checks/man';
+import { getStrenghtLevel } from '@/functions/get-strenght-level';
+import type { BasicGroups } from '@/functions/training-builder';
 import { store } from '@/store';
 import type { Lang } from '@/store/types';
 
@@ -144,7 +145,7 @@ export default function StatsDisplay() {
         </Text>
 
         <RadarChart
-          h={400}
+          h={350}
           data={strengthChartData}
           dataKey="subject"
           series={[
@@ -785,8 +786,9 @@ function useStatsDisplay() {
       },
     },
   ];
-
-  const groupLabels: Record<BasicGroups, { en: string; es: string }> = {
+  // strength
+  const groupLabels: Partial<Record<BasicGroups, { en: string; es: string }>> = {
+    // neck: { en: 'Neck', es: 'Cuello' },
     traps: { en: 'Traps', es: 'Trapecios' },
     shoulders: { en: 'Shoulders', es: 'Hombros' },
     chest: { en: 'Chest', es: 'Pecho' },
@@ -801,7 +803,6 @@ function useStatsDisplay() {
     hamstrings: { en: 'Hamstrings', es: 'Isquiotibiales' },
     calves: { en: 'Calves', es: 'Pantorrillas' },
   };
-
   const strengthChartData: RadarChartData[] = (Object.keys(groupLabels) as BasicGroups[]).map(
     (group) => {
       const currentLevel =
@@ -810,7 +811,7 @@ function useStatsDisplay() {
           .find((percent) => percent > 0) ?? 0;
 
       return {
-        subject: groupLabels[group][lang],
+        subject: groupLabels[group]![lang],
         Current_Level: currentLevel,
         Nivel_Actual: currentLevel,
         Target_Level: 80,

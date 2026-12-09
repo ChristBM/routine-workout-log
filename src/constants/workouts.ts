@@ -1,4 +1,4 @@
-import { calcRM, trainingAdvice, type TrainingAdvice } from '@/functions/rm';
+import { calcRM, type TrainingAdvicePartialArgs } from '@/functions/rm';
 import type { Lang } from '@/store/types';
 
 export type Grip = 'pronated' | 'supinated' | 'neutral';
@@ -39,8 +39,8 @@ export type UUIDAllowed =
 export interface SetData {
   approximation?: SetsApprox;
   effective: {
-    strength: TrainingAdvice;
-    hypertrophy: TrainingAdvice;
+    strength: TrainingAdvicePartialArgs;
+    hypertrophy: TrainingAdvicePartialArgs;
   };
   dropSets?: boolean;
 }
@@ -118,8 +118,8 @@ export const TRAPS: TrainingSet[] = [
     rm: RM_TRAPS_1,
     approximation: 1,
     effective: {
-      strength: trainingAdvice({ rm: RM_TRAPS_1, setType: 'strength', rest: 180, sets: 2 }),
-      hypertrophy: trainingAdvice({ rm: RM_TRAPS_1, setType: 'hypertrophy', rest: 180, sets: 2 }),
+      strength: { setType: 'strength', rest: 180, sets: 2 },
+      hypertrophy: { setType: 'hypertrophy', rest: 180, sets: 2 },
     },
     description:
       'Manos rectas en todo el movimiento, encoger los hombros hacia arriba, aguantar 1 segundo y bajar. Sentir el trabajo en el trapecio superior.',
@@ -134,8 +134,8 @@ export const TRAPS: TrainingSet[] = [
     grip: 'pronated',
     rm: RM_TRAPS_2,
     effective: {
-      strength: trainingAdvice({ rm: RM_TRAPS_2, setType: 'strength', rest: 120, sets: 2 }),
-      hypertrophy: trainingAdvice({ rm: RM_TRAPS_2, setType: 'hypertrophy', rest: 120, sets: 2 }),
+      strength: { setType: 'strength', rest: 120, sets: 2 },
+      hypertrophy: { setType: 'hypertrophy', rest: 120, sets: 2 },
     },
     description:
       'Torso recto, codo flexionado, alar hasta que el codo pase la línea del cuerpo (Una mano a la vez). Sentir el trabajo en el trapecio medio.',
@@ -150,8 +150,8 @@ export const TRAPS: TrainingSet[] = [
     grip: 'neutral',
     rm: RM_TRAPS_3,
     effective: {
-      strength: trainingAdvice({ rm: RM_TRAPS_3, setType: 'strength', rest: 120, sets: 2 }),
-      hypertrophy: trainingAdvice({ rm: RM_TRAPS_3, setType: 'hypertrophy', rest: 120, sets: 2 }),
+      strength: { setType: 'strength', rest: 120, sets: 2 },
+      hypertrophy: { setType: 'hypertrophy', rest: 120, sets: 2 },
     },
     description:
       'Torso recto, manos estiradas, subir el disco por encima de la cabeza y mantener 1 segundo. Sentir el trabajo en el trapecio inferior.',
@@ -170,13 +170,12 @@ export const SHOULDERS: TrainingSet[] = [
     rm: RM_SHOULDERS_1,
     approximation: 1,
     effective: {
-      strength: trainingAdvice({ rm: RM_SHOULDERS_1, setType: 'strength', rest: 180, sets: 2 }),
-      hypertrophy: trainingAdvice({
-        rm: RM_SHOULDERS_1,
+      strength: { setType: 'strength', rest: 180, sets: 2 },
+      hypertrophy: {
         setType: 'hypertrophy',
         rest: 180,
         sets: 2,
-      }),
+      },
     },
     description:
       'Revisar la técnica de levantamiento y la posición de los hombros antes de ejecutar. Sentir el trabajo en el deltoides frontal y lateral.',
@@ -191,13 +190,12 @@ export const SHOULDERS: TrainingSet[] = [
     grip: 'neutral',
     rm: RM_SHOULDERS_2,
     effective: {
-      strength: trainingAdvice({ rm: RM_SHOULDERS_2, setType: 'strength', rest: 120, sets: 2 }),
-      hypertrophy: trainingAdvice({
-        rm: RM_SHOULDERS_2,
+      strength: { setType: 'strength', rest: 120, sets: 2 },
+      hypertrophy: {
         setType: 'hypertrophy',
         rest: 120,
         sets: 2,
-      }),
+      },
     },
     dropSets: true,
     description:
@@ -213,13 +211,12 @@ export const SHOULDERS: TrainingSet[] = [
     grip: 'neutral',
     rm: RM_SHOULDERS_3,
     effective: {
-      strength: trainingAdvice({ rm: RM_SHOULDERS_3, setType: 'strength', rest: 120, sets: 2 }),
-      hypertrophy: trainingAdvice({
-        rm: RM_SHOULDERS_3,
+      strength: { setType: 'strength', rest: 120, sets: 2 },
+      hypertrophy: {
         setType: 'hypertrophy',
         rest: 120,
         sets: 2,
-      }),
+      },
     },
     dropSets: true,
     description:
@@ -239,8 +236,8 @@ export const CHEST: TrainingSet[] = [
     rm: RM_CHEST_1,
     approximation: 1,
     effective: {
-      strength: trainingAdvice({ rm: RM_CHEST_1, setType: 'strength', rest: 180, sets: 2 }),
-      hypertrophy: trainingAdvice({ rm: RM_CHEST_1, setType: 'hypertrophy', rest: 180, sets: 2 }),
+      strength: { setType: 'strength', rest: 180, sets: 2 },
+      hypertrophy: { setType: 'hypertrophy', rest: 180, sets: 2 },
     },
     description:
       'Cuidar la posición de los hombros en el levantamiento. Sentir el trabajo en el pecho medio.',
@@ -255,8 +252,8 @@ export const CHEST: TrainingSet[] = [
     grip: 'pronated',
     rm: RM_CHEST_2,
     effective: {
-      strength: trainingAdvice({ rm: RM_CHEST_2, setType: 'strength', rest: 150, sets: 2 }),
-      hypertrophy: trainingAdvice({ rm: RM_CHEST_2, setType: 'hypertrophy', rest: 120, sets: 2 }),
+      strength: { setType: 'strength', rest: 150, sets: 2 },
+      hypertrophy: { setType: 'hypertrophy', rest: 120, sets: 2 },
     },
     description:
       'Cuidar la posición de los hombros en el levantamiento; busca apretar el pecho arriba. Inclinación de 20-35 grados. Sentir el trabajo en el pecho-alto.',
@@ -272,8 +269,8 @@ export const CHEST: TrainingSet[] = [
     rm: RM_CHEST_3,
     naturalReps: 25,
     effective: {
-      strength: trainingAdvice({ rm: RM_CHEST_3, setType: 'strength', rest: 210, sets: 2 }),
-      hypertrophy: trainingAdvice({ rm: RM_CHEST_3, setType: 'hypertrophy', rest: 180, sets: 2 }),
+      strength: { setType: 'strength', rest: 210, sets: 2 },
+      hypertrophy: { setType: 'hypertrophy', rest: 180, sets: 2 },
     },
     description:
       'Torso inclinado ligeramente al frente; bajar y subir. Sentir el trabajo en el pecho medio-inferior.',
@@ -292,8 +289,8 @@ export const BACK: TrainingSet[] = [
     rm: RM_BACK_1,
     approximation: 1,
     effective: {
-      strength: trainingAdvice({ rm: RM_BACK_1, setType: 'strength', rest: 180, sets: 2 }),
-      hypertrophy: trainingAdvice({ rm: RM_BACK_1, setType: 'hypertrophy', rest: 180, sets: 2 }),
+      strength: { setType: 'strength', rest: 180, sets: 2 },
+      hypertrophy: { setType: 'hypertrophy', rest: 180, sets: 2 },
     },
     description:
       'Asiento en 4, manos extendidas, alar hasta que el codo sobrepase la espalda. Sentir el trabajo en los dorsales.',
@@ -308,8 +305,8 @@ export const BACK: TrainingSet[] = [
     grip: 'neutral',
     rm: RM_BACK_2,
     effective: {
-      strength: trainingAdvice({ rm: RM_BACK_2, setType: 'strength', rest: 180, sets: 2 }),
-      hypertrophy: trainingAdvice({ rm: RM_BACK_2, setType: 'hypertrophy', rest: 180, sets: 2 }),
+      strength: { setType: 'strength', rest: 180, sets: 2 },
+      hypertrophy: { setType: 'hypertrophy', rest: 180, sets: 2 },
     },
     description:
       'Manos estiradas hacia arriba, alar hasta que el codo llegue abajo. Sentir el trabajo en la espalda media.',
@@ -324,8 +321,8 @@ export const BACK: TrainingSet[] = [
     grip: 'neutral',
     rm: RM_BACK_3,
     effective: {
-      strength: trainingAdvice({ rm: RM_BACK_3, setType: 'strength', rest: 120, sets: 2 }),
-      hypertrophy: trainingAdvice({ rm: RM_BACK_3, setType: 'hypertrophy', rest: 120, sets: 2 }),
+      strength: { setType: 'strength', rest: 120, sets: 2 },
+      hypertrophy: { setType: 'hypertrophy', rest: 120, sets: 2 },
     },
     dropSets: true,
     description:
@@ -345,8 +342,8 @@ export const TRICEPS: TrainingSet[] = [
     rm: RM_TRICEPS_1,
     approximation: 1,
     effective: {
-      strength: trainingAdvice({ rm: RM_TRICEPS_1, setType: 'strength', rest: 180, sets: 3 }),
-      hypertrophy: trainingAdvice({ rm: RM_TRICEPS_1, setType: 'hypertrophy', rest: 180, sets: 3 }),
+      strength: { setType: 'strength', rest: 180, sets: 3 },
+      hypertrophy: { setType: 'hypertrophy', rest: 180, sets: 3 },
     },
     description:
       'Cuerpo erguido, saca pecho y contrae escapulas, el codo no se mueve al lado del cuerpo y extensión completa arriba-abajo. Sentir el trabajo en el triceps lateral-medial.',
@@ -361,8 +358,8 @@ export const TRICEPS: TrainingSet[] = [
     grip: 'neutral',
     rm: RM_TRICEPS_2,
     effective: {
-      strength: trainingAdvice({ rm: RM_TRICEPS_2, setType: 'strength', rest: 120, sets: 3 }),
-      hypertrophy: trainingAdvice({ rm: RM_TRICEPS_2, setType: 'hypertrophy', rest: 120, sets: 3 }),
+      strength: { setType: 'strength', rest: 120, sets: 3 },
+      hypertrophy: { setType: 'hypertrophy', rest: 120, sets: 3 },
     },
     dropSets: true,
     description:
@@ -382,8 +379,8 @@ export const BICEPS: TrainingSet[] = [
     rm: RM_BICEPS_1,
     approximation: 1,
     effective: {
-      strength: trainingAdvice({ rm: RM_BICEPS_1, setType: 'strength', rest: 180, sets: 3 }),
-      hypertrophy: trainingAdvice({ rm: RM_BICEPS_1, setType: 'hypertrophy', rest: 180, sets: 3 }),
+      strength: { setType: 'strength', rest: 180, sets: 3 },
+      hypertrophy: { setType: 'hypertrophy', rest: 180, sets: 3 },
     },
     description:
       'Cuerpo erguido, saca pecho y contrae escapulas, el codo no se mueve y extensión completa arriba-abajo. Sentir el trabajo en el bíceps.',
@@ -398,8 +395,8 @@ export const BICEPS: TrainingSet[] = [
     grip: 'supinated',
     rm: RM_BICEPS_2,
     effective: {
-      strength: trainingAdvice({ rm: RM_BICEPS_2, setType: 'strength', rest: 150, sets: 3 }),
-      hypertrophy: trainingAdvice({ rm: RM_BICEPS_2, setType: 'hypertrophy', rest: 150, sets: 3 }),
+      strength: { setType: 'strength', rest: 150, sets: 3 },
+      hypertrophy: { setType: 'hypertrophy', rest: 150, sets: 3 },
     },
     dropSets: true,
     description:
@@ -418,13 +415,12 @@ export const FOREARMS: TrainingSet[] = [
     grip: 'pronated',
     rm: RM_FOREARMS_1,
     effective: {
-      strength: trainingAdvice({ rm: RM_FOREARMS_1, setType: 'strength', rest: 120, sets: 2 }),
-      hypertrophy: trainingAdvice({
-        rm: RM_FOREARMS_1,
+      strength: { setType: 'strength', rest: 120, sets: 2 },
+      hypertrophy: {
         setType: 'hypertrophy',
         rest: 120,
         sets: 2,
-      }),
+      },
     },
     description:
       'Importante rotar la muñeca cuando el peso esté arriba, hacer el recorrido en el tramo medio a superior (135 grados). Sentir el trabajo en el antebrazo.',
@@ -439,13 +435,12 @@ export const FOREARMS: TrainingSet[] = [
     grip: 'neutral',
     rm: RM_FOREARMS_2,
     effective: {
-      strength: trainingAdvice({ rm: RM_FOREARMS_2, setType: 'strength', rest: 120, sets: 2 }),
-      hypertrophy: trainingAdvice({
-        rm: RM_FOREARMS_2,
+      strength: { setType: 'strength', rest: 120, sets: 2 },
+      hypertrophy: {
         setType: 'hypertrophy',
         rest: 120,
         sets: 2,
-      }),
+      },
     },
     description:
       'Brazo y codo apollado, agarre neutro, buscar extensión completa en el movimiento. Sentir el trabajo en el braquial y el antebrazo lateral.',
@@ -460,8 +455,8 @@ export const FOREARMS: TrainingSet[] = [
     grip: 'pronated',
     rm: RM_FOREARMS_3,
     effective: {
-      strength: trainingAdvice({ rm: RM_FOREARMS_3, setType: 'strength', rest: 60, sets: 2 }),
-      hypertrophy: trainingAdvice({ rm: RM_FOREARMS_3, setType: 'hypertrophy', rest: 60, sets: 2 }),
+      strength: { setType: 'strength', rest: 60, sets: 2 },
+      hypertrophy: { setType: 'hypertrophy', rest: 60, sets: 2 },
     },
     description:
       'Con el antebrazo apoyado agarre pronado, repetir por cada mano. Sentir el trabajo en la parte superior del antebrazo.',
@@ -476,8 +471,8 @@ export const FOREARMS: TrainingSet[] = [
     grip: 'supinated',
     rm: RM_FOREARMS_4,
     effective: {
-      strength: trainingAdvice({ rm: RM_FOREARMS_4, setType: 'strength', rest: 60, sets: 2 }),
-      hypertrophy: trainingAdvice({ rm: RM_FOREARMS_4, setType: 'hypertrophy', rest: 60, sets: 2 }),
+      strength: { setType: 'strength', rest: 60, sets: 2 },
+      hypertrophy: { setType: 'hypertrophy', rest: 60, sets: 2 },
     },
     description:
       'Con el antebrazo apoyado agarre supinado, repetir por cada mano. Sentir el trabajo en la parte inferior del antebrazo.',
@@ -494,13 +489,12 @@ export const ABS: TrainingSet[] = [
     },
     rm: RM_ABS_1,
     effective: {
-      strength: trainingAdvice({ rm: RM_ABS_1, setType: 'strength', rest: 150, sets: 4 }),
-      hypertrophy: trainingAdvice({
-        rm: RM_FOREARMS_1,
+      strength: { setType: 'strength', rest: 150, sets: 4 },
+      hypertrophy: {
         setType: 'hypertrophy',
         rest: 120,
         sets: 4,
-      }),
+      },
     },
     description:
       'Hacer la fuerza con los abdominales y no con los brazos. Sentir el trabajo en los abdominales.',
@@ -518,8 +512,8 @@ export const GLUTES: TrainingSet[] = [
     rm: RM_GLUTES_1,
     approximation: 1,
     effective: {
-      strength: trainingAdvice({ rm: RM_GLUTES_1, setType: 'strength', rest: 120, sets: 2 }),
-      hypertrophy: trainingAdvice({ rm: RM_GLUTES_1, setType: 'hypertrophy', rest: 120, sets: 2 }),
+      strength: { setType: 'strength', rest: 120, sets: 2 },
+      hypertrophy: { setType: 'hypertrophy', rest: 120, sets: 2 },
     },
     description:
       'Revisa las instrucciones de la máquina para el ajuste. Mantener arrriba 1-2 segundos y contraer el glúteo en la subida. Sentir el trabajo en el glúteo.',
@@ -533,8 +527,8 @@ export const GLUTES: TrainingSet[] = [
     },
     rm: RM_GLUTES_2,
     effective: {
-      strength: trainingAdvice({ rm: RM_GLUTES_2, setType: 'strength', rest: 90, sets: 2 }),
-      hypertrophy: trainingAdvice({ rm: RM_GLUTES_2, setType: 'hypertrophy', rest: 90, sets: 2 }),
+      strength: { setType: 'strength', rest: 90, sets: 2 },
+      hypertrophy: { setType: 'hypertrophy', rest: 90, sets: 2 },
     },
     dropSets: true,
     description:
@@ -549,8 +543,8 @@ export const GLUTES: TrainingSet[] = [
     },
     rm: RM_GLUTES_3,
     effective: {
-      strength: trainingAdvice({ rm: RM_GLUTES_3, setType: 'strength', rest: 180, sets: 2 }),
-      hypertrophy: trainingAdvice({ rm: RM_GLUTES_3, setType: 'hypertrophy', rest: 180, sets: 2 }),
+      strength: { setType: 'strength', rest: 180, sets: 2 },
+      hypertrophy: { setType: 'hypertrophy', rest: 180, sets: 2 },
     },
     description:
       'Usar una plataforma para poner el pies delantero y que el asalto tenga más profundidad. Sentir el trabajo en la parte superior del glúteo.',
@@ -568,13 +562,12 @@ export const QUADRICEPS: TrainingSet[] = [
     rm: RM_QUADRICEPS_1,
     approximation: 1,
     effective: {
-      strength: trainingAdvice({ rm: RM_QUADRICEPS_1, setType: 'strength', rest: 120, sets: 3 }),
-      hypertrophy: trainingAdvice({
-        rm: RM_QUADRICEPS_1,
+      strength: { setType: 'strength', rest: 120, sets: 3 },
+      hypertrophy: {
         setType: 'hypertrophy',
         rest: 120,
         sets: 3,
-      }),
+      },
     },
     dropSets: true,
     description:
@@ -589,13 +582,12 @@ export const QUADRICEPS: TrainingSet[] = [
     },
     rm: RM_QUADRICEPS_2,
     effective: {
-      strength: trainingAdvice({ rm: RM_QUADRICEPS_2, setType: 'strength', rest: 120, sets: 3 }),
-      hypertrophy: trainingAdvice({
-        rm: RM_QUADRICEPS_2,
+      strength: { setType: 'strength', rest: 120, sets: 3 },
+      hypertrophy: {
         setType: 'hypertrophy',
         rest: 120,
         sets: 3,
-      }),
+      },
     },
     description:
       'Para más estiramiento del cuádriceps, poner los pies en la parte de abajo del soporte, esto da una mayor flexión de rodilla por lo que hay que cuidar la técnica. Sentir el trabajo en la parte frontal del muslo.',
@@ -612,13 +604,12 @@ export const HIPADDUCTOR: TrainingSet[] = [
     },
     rm: RM_HIPADDUCTOR_1,
     effective: {
-      strength: trainingAdvice({ rm: RM_HIPADDUCTOR_1, setType: 'strength', rest: 90, sets: 4 }),
-      hypertrophy: trainingAdvice({
-        rm: RM_HIPADDUCTOR_1,
+      strength: { setType: 'strength', rest: 90, sets: 4 },
+      hypertrophy: {
         setType: 'hypertrophy',
         rest: 90,
         sets: 4,
-      }),
+      },
     },
     dropSets: true,
     description:
@@ -637,13 +628,12 @@ export const HAMSTRINGS: TrainingSet[] = [
     rm: RM_HAMSTRINGS_1,
     approximation: 1,
     effective: {
-      strength: trainingAdvice({ rm: RM_HAMSTRINGS_1, setType: 'strength', rest: 120, sets: 3 }),
-      hypertrophy: trainingAdvice({
-        rm: RM_HAMSTRINGS_1,
+      strength: { setType: 'strength', rest: 120, sets: 3 },
+      hypertrophy: {
         setType: 'hypertrophy',
         rest: 120,
         sets: 3,
-      }),
+      },
     },
     dropSets: true,
     description:
@@ -659,13 +649,12 @@ export const HAMSTRINGS: TrainingSet[] = [
     rm: RM_HAMSTRINGS_2,
     naturalReps: 25,
     effective: {
-      strength: trainingAdvice({ rm: RM_HAMSTRINGS_2, setType: 'strength', rest: 90, sets: 3 }),
-      hypertrophy: trainingAdvice({
-        rm: RM_HAMSTRINGS_2,
+      strength: { setType: 'strength', rest: 90, sets: 3 },
+      hypertrophy: {
         setType: 'hypertrophy',
         rest: 90,
         sets: 3,
-      }),
+      },
     },
     description:
       'Flexión de cadera. Manos cruzadas en el pecho. Sentir el trabajo en la parte posterior del muslo.',
@@ -683,13 +672,12 @@ export const CALVES: TrainingSet[] = [
     rm: RM_CALVES_1,
     approximation: 1,
     effective: {
-      strength: trainingAdvice({ rm: RM_CALVES_1, setType: 'strength', rest: 120, sets: 4 }),
-      hypertrophy: trainingAdvice({
-        rm: RM_CALVES_1,
+      strength: { setType: 'strength', rest: 120, sets: 4 },
+      hypertrophy: {
         setType: 'hypertrophy',
         rest: 120,
         sets: 4,
-      }),
+      },
     },
     dropSets: true,
     description:

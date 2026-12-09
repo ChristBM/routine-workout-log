@@ -1,4 +1,3 @@
-import type { BasicGroups } from './training';
 import {
   ABS,
   BACK,
@@ -13,13 +12,16 @@ import {
   SHOULDERS,
   TRAPS,
   TRICEPS,
+  type TrainingSet,
   type TrainingStats,
-  type UUIDAllowed,
-} from './workouts';
+} from '../constants/workouts';
+import type { BasicGroups } from './training-builder';
 
 export type BasicGroupsExercises = Record<BasicGroups, TrainingStats[]>;
+export type Exercises = Record<BasicGroups, TrainingSet[]>;
 
-const exercisesByGroup = {
+export const EXERCISES: Exercises = {
+  neck: [],
   traps: TRAPS,
   shoulders: SHOULDERS,
   chest: CHEST,
@@ -33,11 +35,11 @@ const exercisesByGroup = {
   hipAdductor: HIPADDUCTOR,
   hamstrings: HAMSTRINGS,
   calves: CALVES,
-} satisfies Record<BasicGroups, { uuid: UUIDAllowed; rm: number }[]>;
+} satisfies Record<BasicGroups, TrainingStats[]>;
 
 export function getGlobalExercises(): BasicGroupsExercises {
   return Object.fromEntries(
-    Object.entries(exercisesByGroup).map(([group, exercises]) => [
+    Object.entries(EXERCISES).map(([group, exercises]) => [
       group,
       exercises.map(({ uuid, rm, naturalReps }) => ({ uuid, rm, naturalReps })),
     ])
