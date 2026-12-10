@@ -1,22 +1,6 @@
-import {
-  ABS,
-  BACK,
-  BICEPS,
-  CALVES,
-  CHEST,
-  FOREARMS,
-  GLUTES,
-  HAMSTRINGS,
-  HIPADDUCTOR,
-  QUADRICEPS,
-  SHOULDERS,
-  TRAPS,
-  TRICEPS,
-  type TrainingSet,
-  type UUIDAllowed,
-} from '@/constants/workouts';
+import { type UUIDAllowed } from '@/constants/workouts';
 import type { NumberOfEffectiveSets, SetType } from '@/functions/rm';
-import type { WorkoutRoutines } from '@/functions/training-builder';
+import type { BasicGroups, WorkoutRoutines } from '@/functions/training-builder';
 
 export type WeekDay =
   | 'monday'
@@ -28,17 +12,24 @@ export type WeekDay =
   | 'sunday';
 
 export interface PerfectRoutine {
-  workout: TrainingSet[];
-  adjustments: Partial<
-    Record<WorkoutRoutines, { uuid: UUIDAllowed; sets: NumberOfEffectiveSets }[]>
-  >;
-  body: WorkoutRoutines[];
   setType: SetType;
+  workout: BasicGroups[];
+  adjustments: Partial<
+    Record<
+      WorkoutRoutines,
+      {
+        uuid: UUIDAllowed;
+        sets: NumberOfEffectiveSets;
+        // rest: TimeOfRestBetweenSets; Puedo ajustar los descansos también si quiero - más adelante
+      }[]
+    >
+  >;
 }
 
 export const MAN_ROUTINE: Partial<Record<WeekDay, PerfectRoutine>> = {
   monday: {
-    workout: [...CHEST, ...TRICEPS, ...FOREARMS, ...QUADRICEPS, ...HIPADDUCTOR],
+    setType: 'strength',
+    workout: ['chest', 'triceps', 'forearms', 'quadriceps', 'hipAdductor'],
     adjustments: {
       chest: [
         { uuid: 'chest-1', sets: 2 },
@@ -59,11 +50,10 @@ export const MAN_ROUTINE: Partial<Record<WeekDay, PerfectRoutine>> = {
       ],
       hipAdductor: [{ uuid: 'hipAdductor-1', sets: 3 }],
     },
-    body: ['chest', 'triceps', 'forearms', 'quadriceps', 'hipAdductor'],
-    setType: 'strength',
   },
   tuesday: {
-    workout: [...BACK, ...TRAPS, ...BICEPS, ...HAMSTRINGS, ...CALVES],
+    setType: 'strength',
+    workout: ['back', 'traps', 'biceps', 'hamstrings', 'calves'],
     adjustments: {
       back: [
         { uuid: 'back-1', sets: 2 },
@@ -83,11 +73,10 @@ export const MAN_ROUTINE: Partial<Record<WeekDay, PerfectRoutine>> = {
       ],
       calves: [{ uuid: 'calves-1', sets: 3 }],
     },
-    body: ['back', 'traps', 'biceps', 'hamstrings', 'calves'],
-    setType: 'strength',
   },
   wednesday: {
-    workout: [...CHEST, ...SHOULDERS, ...TRICEPS, ...QUADRICEPS, ...HIPADDUCTOR],
+    setType: 'hypertrophy',
+    workout: ['chest', 'shoulders', 'triceps', 'quadriceps', 'hipAdductor'],
     adjustments: {
       chest: [
         { uuid: 'chest-1', sets: 2 },
@@ -105,11 +94,10 @@ export const MAN_ROUTINE: Partial<Record<WeekDay, PerfectRoutine>> = {
       ],
       hipAdductor: [{ uuid: 'hipAdductor-1', sets: 3 }],
     },
-    body: ['chest', 'shoulders', 'triceps', 'quadriceps', 'hipAdductor'],
-    setType: 'hypertrophy',
   },
   thursday: {
-    workout: [...BACK, ...BICEPS, ...FOREARMS, ...HAMSTRINGS, ...CALVES],
+    setType: 'hypertrophy',
+    workout: ['back', 'biceps', 'forearms', 'hamstrings', 'calves'],
     adjustments: {
       back: [
         { uuid: 'back-1', sets: 2 },
@@ -130,11 +118,10 @@ export const MAN_ROUTINE: Partial<Record<WeekDay, PerfectRoutine>> = {
       ],
       calves: [{ uuid: 'calves-1', sets: 3 }],
     },
-    body: ['back', 'biceps', 'forearms', 'hamstrings', 'calves'],
-    setType: 'hypertrophy',
   },
   friday: {
-    workout: [...SHOULDERS, ...TRAPS, ...GLUTES, ...ABS],
+    setType: 'strength',
+    workout: ['shoulders', 'traps', 'glutes', 'abs'],
     adjustments: {
       shoulders: [
         { uuid: 'shoulders-1', sets: 2 },
@@ -147,14 +134,13 @@ export const MAN_ROUTINE: Partial<Record<WeekDay, PerfectRoutine>> = {
       ],
       abs: [{ uuid: 'abs-1', sets: 4 }],
     },
-    body: ['shoulders', 'traps', 'glutes', 'abs'],
-    setType: 'strength',
   },
 };
 
 export const MAN_4DAYS: Partial<Record<WeekDay, PerfectRoutine>> = {
   monday: {
-    workout: [...CHEST, ...SHOULDERS, ...TRICEPS, ...QUADRICEPS, ...HIPADDUCTOR, ...CALVES],
+    setType: 'strength',
+    workout: ['chest', 'shoulders', 'triceps', 'quadriceps', 'hipAdductor', 'calves'],
     adjustments: {
       chest: [
         { uuid: 'chest-1', sets: 2 },
@@ -177,11 +163,10 @@ export const MAN_4DAYS: Partial<Record<WeekDay, PerfectRoutine>> = {
       hipAdductor: [{ uuid: 'hipAdductor-1', sets: 2 }],
       calves: [{ uuid: 'calves-1', sets: 3 }],
     },
-    body: ['chest', 'shoulders', 'triceps', 'quadriceps', 'hipAdductor', 'calves'],
-    setType: 'strength',
   },
   tuesday: {
-    workout: [...BACK, ...TRAPS, ...BICEPS, ...FOREARMS, ...GLUTES, ...HAMSTRINGS],
+    setType: 'strength',
+    workout: ['back', 'traps', 'biceps', 'forearms', 'glutes', 'hamstrings'],
     adjustments: {
       back: [
         { uuid: 'back-1', sets: 2 },
@@ -208,11 +193,10 @@ export const MAN_4DAYS: Partial<Record<WeekDay, PerfectRoutine>> = {
         { uuid: 'hamstrings-2', sets: 1 },
       ],
     },
-    body: ['back', 'traps', 'biceps', 'forearms', 'glutes', 'hamstrings'],
-    setType: 'strength',
   },
   wednesday: {
-    workout: [...CHEST, ...SHOULDERS, ...TRICEPS, ...QUADRICEPS, ...HIPADDUCTOR, ...CALVES],
+    setType: 'hypertrophy',
+    workout: ['chest', 'shoulders', 'triceps', 'quadriceps', 'hipAdductor', 'calves'],
     adjustments: {
       chest: [
         { uuid: 'chest-1', sets: 2 },
@@ -235,11 +219,10 @@ export const MAN_4DAYS: Partial<Record<WeekDay, PerfectRoutine>> = {
       hipAdductor: [{ uuid: 'hipAdductor-1', sets: 2 }],
       calves: [{ uuid: 'calves-1', sets: 3 }],
     },
-    body: ['chest', 'shoulders', 'triceps', 'quadriceps', 'hipAdductor', 'calves'],
-    setType: 'hypertrophy',
   },
   thursday: {
-    workout: [...BACK, ...TRAPS, ...BICEPS, ...FOREARMS, ...GLUTES, ...HAMSTRINGS],
+    setType: 'hypertrophy',
+    workout: ['back', 'traps', 'biceps', 'forearms', 'glutes', 'hamstrings'],
     adjustments: {
       back: [
         { uuid: 'back-1', sets: 2 },
@@ -266,14 +249,13 @@ export const MAN_4DAYS: Partial<Record<WeekDay, PerfectRoutine>> = {
         { uuid: 'hamstrings-2', sets: 1 },
       ],
     },
-    body: ['back', 'traps', 'biceps', 'forearms', 'glutes', 'hamstrings'],
-    setType: 'hypertrophy',
   },
 };
 
 export const MAN_4DAYS_WEDNESDAY_OFF: Partial<Record<WeekDay, PerfectRoutine>> = {
   monday: {
-    workout: [...CHEST, ...SHOULDERS, ...TRICEPS, ...QUADRICEPS, ...HIPADDUCTOR, ...CALVES],
+    setType: 'strength',
+    workout: ['chest', 'shoulders', 'triceps', 'quadriceps', 'hipAdductor', 'calves'],
     adjustments: {
       chest: [
         { uuid: 'chest-1', sets: 2 },
@@ -296,11 +278,10 @@ export const MAN_4DAYS_WEDNESDAY_OFF: Partial<Record<WeekDay, PerfectRoutine>> =
       hipAdductor: [{ uuid: 'hipAdductor-1', sets: 2 }],
       calves: [{ uuid: 'calves-1', sets: 3 }],
     },
-    body: ['chest', 'shoulders', 'triceps', 'quadriceps', 'hipAdductor', 'calves'],
-    setType: 'strength',
   },
   tuesday: {
-    workout: [...BACK, ...TRAPS, ...BICEPS, ...FOREARMS, ...GLUTES, ...HAMSTRINGS],
+    setType: 'strength',
+    workout: ['back', 'traps', 'biceps', 'forearms', 'glutes', 'hamstrings'],
     adjustments: {
       back: [
         { uuid: 'back-1', sets: 2 },
@@ -327,11 +308,10 @@ export const MAN_4DAYS_WEDNESDAY_OFF: Partial<Record<WeekDay, PerfectRoutine>> =
         { uuid: 'hamstrings-2', sets: 1 },
       ],
     },
-    body: ['back', 'traps', 'biceps', 'forearms', 'glutes', 'hamstrings'],
-    setType: 'strength',
   },
   thursday: {
-    workout: [...CHEST, ...SHOULDERS, ...TRICEPS, ...QUADRICEPS, ...HIPADDUCTOR, ...CALVES],
+    setType: 'strength',
+    workout: ['chest', 'shoulders', 'triceps', 'quadriceps', 'hipAdductor', 'calves'],
     adjustments: {
       chest: [
         { uuid: 'chest-1', sets: 2 },
@@ -354,11 +334,10 @@ export const MAN_4DAYS_WEDNESDAY_OFF: Partial<Record<WeekDay, PerfectRoutine>> =
       hipAdductor: [{ uuid: 'hipAdductor-1', sets: 2 }],
       calves: [{ uuid: 'calves-1', sets: 3 }],
     },
-    body: ['chest', 'shoulders', 'triceps', 'quadriceps', 'hipAdductor', 'calves'],
-    setType: 'strength',
   },
   friday: {
-    workout: [...BACK, ...TRAPS, ...BICEPS, ...FOREARMS, ...GLUTES, ...HAMSTRINGS],
+    setType: 'strength',
+    workout: ['back', 'traps', 'biceps', 'forearms', 'glutes', 'hamstrings'],
     adjustments: {
       back: [
         { uuid: 'back-1', sets: 2 },
@@ -385,14 +364,13 @@ export const MAN_4DAYS_WEDNESDAY_OFF: Partial<Record<WeekDay, PerfectRoutine>> =
         { uuid: 'hamstrings-2', sets: 1 },
       ],
     },
-    body: ['back', 'traps', 'biceps', 'forearms', 'glutes', 'hamstrings'],
-    setType: 'strength',
   },
 };
 
 export const MAN_3DAYS: Partial<Record<WeekDay, PerfectRoutine>> = {
   monday: {
-    workout: [...CHEST, ...SHOULDERS, ...TRICEPS],
+    setType: 'strength',
+    workout: ['chest', 'shoulders', 'triceps'],
     adjustments: {
       chest: [
         { uuid: 'chest-1', sets: 2 },
@@ -409,11 +387,10 @@ export const MAN_3DAYS: Partial<Record<WeekDay, PerfectRoutine>> = {
         { uuid: 'triceps-2', sets: 3 },
       ],
     },
-    body: ['chest', 'shoulders', 'triceps'],
-    setType: 'strength',
   },
   wednesday: {
-    workout: [...BACK, ...TRAPS, ...BICEPS, ...FOREARMS],
+    setType: 'strength',
+    workout: ['back', 'traps', 'biceps', 'forearms'],
     adjustments: {
       back: [
         { uuid: 'back-1', sets: 3 },
@@ -432,11 +409,10 @@ export const MAN_3DAYS: Partial<Record<WeekDay, PerfectRoutine>> = {
         { uuid: 'forearms-2', sets: 2 },
       ],
     },
-    body: ['back', 'traps', 'biceps', 'forearms'],
-    setType: 'strength',
   },
   friday: {
-    workout: [...GLUTES, ...HIPADDUCTOR, ...QUADRICEPS, ...HAMSTRINGS, ...CALVES],
+    setType: 'strength',
+    workout: ['glutes', 'hipAdductor', 'quadriceps', 'hamstrings', 'calves'],
     adjustments: {
       glutes: [
         { uuid: 'glutes-1', sets: 3 },
@@ -453,7 +429,17 @@ export const MAN_3DAYS: Partial<Record<WeekDay, PerfectRoutine>> = {
       ],
       calves: [{ uuid: 'calves-1', sets: 3 }],
     },
-    body: ['glutes', 'hipAdductor', 'quadriceps', 'hamstrings', 'calves'],
-    setType: 'strength',
   },
 };
+
+// Volumen semanal 6 - 8 sets x grupo muscular
+// Dias de entrenamiento necesarios 5 Lunes-Viernes
+// R1 = "chest", "triceps", "quadriceps", "hipAdductor"
+// R2 = "back", "biceps", "hamstrings", "calves"
+// R3 = "shoulders", "traps", "glutes", "forearms"
+// Orden => R1(Fuerza) R2(Fuerza) R1(Hipertrofia) R2(Hipertrofia) R3(Hipertrofia)
+// Fuerza => 3 - 5 reps - calculado para 5
+// Hipertrofia => 8 - 10 reps - calculado para 10
+// Estimula cada grupo muscular más de 2 veces x semana
+// Se descansa 48h o más por grupo muscular
+// Volumen diario -> mínimo 3 | máximo -> 6

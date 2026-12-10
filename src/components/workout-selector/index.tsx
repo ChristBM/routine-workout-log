@@ -151,8 +151,8 @@ export default function WorkoutSelector() {
         cite=""
         icon={<InfoIcon />}
         mt="xl"
-        mr={5}
-        ml={5}
+        mr={10}
+        ml={10}
         textWrap="balance"
       >
         <Text>

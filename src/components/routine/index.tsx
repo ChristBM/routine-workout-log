@@ -200,7 +200,7 @@ function useRoutine() {
   }, [times, seconds]);
 
   useEffect(() => {
-    if (selected.length >= 1 && workouts.length >= 1) {
+    if (selected.length >= 1 && workouts.length >= 1 && training.length > 0) {
       const selectedTraining = training.filter((t) => selected.includes(t.uuid));
 
       const sortedTraining = selected.map(
@@ -246,7 +246,7 @@ function useRoutine() {
     } else {
       setLocalState({ data: [] });
     }
-  }, [selected, workouts, setType]);
+  }, [selected, workouts, setType, training]);
 
   return {
     theme,

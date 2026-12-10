@@ -61,44 +61,34 @@ export default function BodyMap() {
   }, []);
 
   useEffect(() => {
-    if (workouts.length) {
-      const newWorkouts = workouts
-        .map((w) => {
-          if (w === 'MAN') {
-            const dayName = new Date()
-              .toLocaleDateString('en-US', { weekday: 'long' })
-              .toLowerCase();
-            return MAN_ROUTINE[dayName as WeekDay]?.body ?? [];
-          }
-          if (w === 'WOMAN') {
-            const dayName = new Date()
-              .toLocaleDateString('en-US', { weekday: 'long' })
-              .toLowerCase();
-            return WOMAN_ROUTINE[dayName as WeekDay]?.body ?? [];
-          }
-          if (w === 'MAN4DAYS') {
-            const dayName = new Date()
-              .toLocaleDateString('en-US', { weekday: 'long' })
-              .toLowerCase();
-            return MAN_4DAYS[dayName as WeekDay]?.body ?? [];
-          }
-          if (w === 'MAN4DAYSWEDNESDAYOFF') {
-            const dayName = new Date()
-              .toLocaleDateString('en-US', { weekday: 'long' })
-              .toLowerCase();
-            return MAN_4DAYS[dayName as WeekDay]?.body ?? [];
-          }
-          if (w === 'MAN3DAYS') {
-            const dayName = new Date()
-              .toLocaleDateString('en-US', { weekday: 'long' })
-              .toLowerCase();
-            return MAN_3DAYS[dayName as WeekDay]?.body ?? [];
-          }
-          return w;
-        })
-        .flat(1) as WorkoutRoutines[];
+    if (workouts.length > 0) {
+      let arrW: WorkoutRoutines[] = [];
 
-      const ids = newWorkouts
+      if (workouts.length === 1) {
+        const dayName = new Date().toLocaleDateString('en-US', { weekday: 'long' }).toLowerCase();
+
+        if (workouts[0] === 'MAN') {
+          arrW = MAN_ROUTINE[dayName as WeekDay]?.workout ?? [];
+        }
+        if (workouts[0] === 'WOMAN') {
+          arrW = WOMAN_ROUTINE[dayName as WeekDay]?.workout ?? [];
+        }
+        if (workouts[0] === 'MAN4DAYS') {
+          arrW = MAN_4DAYS[dayName as WeekDay]?.workout ?? [];
+        }
+        if (workouts[0] === 'MAN4DAYSWEDNESDAYOFF') {
+          arrW = MAN_4DAYS[dayName as WeekDay]?.workout ?? [];
+        }
+        if (workouts[0] === 'MAN3DAYS') {
+          arrW = MAN_3DAYS[dayName as WeekDay]?.workout ?? [];
+        } else {
+          arrW = [...workouts];
+        }
+      } else {
+        arrW = [...workouts];
+      }
+
+      const ids = arrW
         .map((w) => {
           const arr = MUSCLE_GROUPS[GraphMuscleGroup[w] as GraphMuscleGroup].filter((m) => {
             if (w === 'neck') {
@@ -131,7 +121,6 @@ export default function BodyMap() {
             if (w === 'hamstrings') {
               return m.includes('hamstrings');
             }
-
             if (w === 'calves') {
               return m.includes('calves') || m.includes('tibialis');
             }
