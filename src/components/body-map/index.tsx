@@ -63,26 +63,27 @@ export default function BodyMap() {
   useEffect(() => {
     if (workouts.length > 0) {
       let arrW: WorkoutRoutines[] = [];
+      const dayName = new Date().toLocaleDateString('en-US', { weekday: 'long' }).toLowerCase();
 
       if (workouts.length === 1) {
-        const dayName = new Date().toLocaleDateString('en-US', { weekday: 'long' }).toLowerCase();
-
-        if (workouts[0] === 'MAN') {
-          arrW = MAN_ROUTINE[dayName as WeekDay]?.workout ?? [];
-        }
-        if (workouts[0] === 'WOMAN') {
-          arrW = WOMAN_ROUTINE[dayName as WeekDay]?.workout ?? [];
-        }
-        if (workouts[0] === 'MAN4DAYS') {
-          arrW = MAN_4DAYS[dayName as WeekDay]?.workout ?? [];
-        }
-        if (workouts[0] === 'MAN4DAYSWEDNESDAYOFF') {
-          arrW = MAN_4DAYS[dayName as WeekDay]?.workout ?? [];
-        }
-        if (workouts[0] === 'MAN3DAYS') {
-          arrW = MAN_3DAYS[dayName as WeekDay]?.workout ?? [];
-        } else {
-          arrW = [...workouts];
+        switch (workouts[0]) {
+          case 'MAN':
+            arrW = [...(MAN_ROUTINE[dayName as WeekDay]?.workout ?? [])];
+            break;
+          case 'WOMAN':
+            arrW = [...(WOMAN_ROUTINE[dayName as WeekDay]?.workout ?? [])];
+            break;
+          case 'MAN4DAYS':
+            arrW = [...(MAN_4DAYS[dayName as WeekDay]?.workout ?? [])];
+            break;
+          case 'MAN4DAYSWEDNESDAYOFF':
+            arrW = [...(MAN_4DAYS[dayName as WeekDay]?.workout ?? [])];
+            break;
+          case 'MAN3DAYS':
+            arrW = [...(MAN_3DAYS[dayName as WeekDay]?.workout ?? [])];
+            break;
+          default:
+            arrW = [...workouts];
         }
       } else {
         arrW = [...workouts];
@@ -130,6 +131,7 @@ export default function BodyMap() {
           if (w === 'chest' || w === 'shoulders' || w === 'back') {
             return [...arr, 'serratus-anterior-right', 'serratus-anterior-left'];
           }
+
           return arr;
         })
         .flat(1);
