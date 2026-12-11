@@ -49,7 +49,7 @@ export default function UpdateModal() {
       <Text style={{ color: theme.colors.neonGreen[3] }}>
         {modalData.naturalReps
           ? `${modalData.naturalReps} reps`
-          : `${modalData?.weight} LB x ${modalData?.reps} reps`}
+          : `${modalData?.weight} LB x ${modalData?.reps} reps = ${calcRM({ weight: modalData?.weight, maxReps: modalData?.reps })}LB → 1RM`}
       </Text>
 
       {modalData.naturalReps ? null : (
@@ -150,7 +150,6 @@ export default function UpdateModal() {
 function useUpdateModal() {
   const theme = useMantineTheme();
   const [lang] = useS(store.globalLang);
-  const [{ workouts }] = useS(store.globalTodaysWorkout);
   const [{ show, modalData }, setModalState] = useS(store.globalUpdateModal);
   const [exercises, setExercises] = useS(store.globalExercises);
 
@@ -171,12 +170,9 @@ function useUpdateModal() {
 
     const wo = modalData.id.split('-')[0] as BasicGroups;
 
-    if (workouts.includes(wo)) {
-      const arr = exercises[wo];
-      const arrUpd = arr.map((e) => (e.uuid === modalData.id ? { ...newChange } : e));
-
-      setExercises({ [wo]: arrUpd });
-    }
+    const arr = exercises[wo];
+    const arrUpd = arr.map((e) => (e.uuid === modalData.id ? { ...newChange } : e));
+    setExercises({ [wo]: arrUpd });
 
     setModalState({ show: false });
   };

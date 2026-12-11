@@ -198,7 +198,7 @@ export default function StatsDisplay() {
             `[ 5-20 ] : ${LEVELS[lang][0]}  ↑5%`,
             `[ 20-50 ] : ${LEVELS[lang][1]}  ↑20%`,
             `[ 50-80 ] : ${LEVELS[lang][2]}  ↑50%`,
-            `[ 8-95 ] : ${LEVELS[lang][3]}  ↑80%`,
+            `[ 80-95 ] : ${LEVELS[lang][3]}  ↑80%`,
             `[ 95-100 ] : ${LEVELS[lang][4]}  ↑95%`,
           ].map((d) => (
             <DataList.Item key={d}>
