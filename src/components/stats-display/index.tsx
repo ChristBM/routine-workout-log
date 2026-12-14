@@ -470,19 +470,20 @@ export default function StatsDisplay() {
 
             <Flex justify="flex-start" mb={10} mt={5} direction="column" gap={10}>
               {i.advise}
-
-              <Badge
-                color={i.badgeColor}
-                leftSection={
-                  i.status === 'below' ? (
-                    <PlusIcon size={16} weight="bold" />
-                  ) : (
-                    <MinusIcon size={16} weight="bold" />
-                  )
-                }
-              >
-                {i.action}
-              </Badge>
+              {i.title.includes('Strength') || i.title.includes('Fuerza') ? null : (
+                <Badge
+                  color={i.badgeColor}
+                  leftSection={
+                    i.status === 'below' ? (
+                      <PlusIcon size={16} weight="bold" />
+                    ) : (
+                      <MinusIcon size={16} weight="bold" />
+                    )
+                  }
+                >
+                  {i.action}
+                </Badge>
+              )}
             </Flex>
 
             <Divider my="md" mt={20} labelPosition="center" />
@@ -934,7 +935,7 @@ function useStatsDisplay() {
       advise: {
         en: (
           <Text>
-            You have:{' '}
+            {m.name === 'strength' ? 'You are: ' : 'You have: '}
             <Text span inherit c={m.status === 'below' ? 'indigo' : 'pink'}>
               {m.name === 'strength' ? PERCENT_LEVELS[lang][m.value] : m.value}
             </Text>{' '}
@@ -952,7 +953,7 @@ function useStatsDisplay() {
         ),
         es: (
           <Text>
-            Tienes:{' '}
+            {m.name === 'strength' ? 'Eres: ' : 'Tienes: '}
             <Text span inherit c={m.status === 'below' ? 'indigo' : 'pink'}>
               {m.name === 'strength' ? PERCENT_LEVELS[lang][m.value] : m.value}
             </Text>{' '}
@@ -971,7 +972,7 @@ function useStatsDisplay() {
       }[lang],
       action: {
         en: `${m.status === 'below' ? `increase it by: ${(m.ideal[0] - m.value).toFixed(2)}` : `reduce it by: ${(m.value - m.ideal[1]).toFixed(2)}`} ${m.name === 'ffmi' || m.name === 'strength' ? '' : 'inch'}`,
-        es: `${m.status === 'below' ? `agrega: ${(m.ideal[0] - m.value).toFixed(2)}` : `disminuye: ${(m.value - m.ideal[1]).toFixed(2)}`} ${m.name === 'ffmi' || m.name === 'strength' ? '' : 'pulgadas'}`,
+        es: `${m.status === 'below' ? `aumenta: ${(m.ideal[0] - m.value).toFixed(2)}` : `disminuye: ${(m.value - m.ideal[1]).toFixed(2)}`} ${m.name === 'ffmi' || m.name === 'strength' ? '' : 'pulgadas'}`,
       }[lang],
       badgeColor: m.status === 'below' ? 'indigo' : 'pink',
     };
