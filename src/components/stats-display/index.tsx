@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import {
   BarbellIcon,
   ChecksIcon,
@@ -28,12 +28,19 @@ import {
   useMantineTheme,
   Badge,
   EmptyState,
+  NumberInput,
+  type NumberInputHandlers,
+  ActionIcon,
+  Select,
+  Space,
 } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
-import { LEVELS, Levels } from '@/constants/strenght-level';
+import { LEVELS, Levels, PERCENT_LEVELS } from '@/constants/strenght-level';
 import {
   analyzeBody,
   type BodyRatioType,
+  type NameAndOptions,
+  type Proportion,
   type TagetMusclesType,
 } from '@/functions/body-checks/man';
 import { getStrenghtLevel } from '@/functions/get-strenght-level';
@@ -114,6 +121,23 @@ const tabList: TabList[] = [
   },
 ];
 
+const STRENGTH_LVL: Record<Lang, { value: number; label: string }[]> = {
+  en: [
+    { value: 5, label: LEVELS.en[0] },
+    { value: 20, label: LEVELS.en[1] },
+    { value: 50, label: LEVELS.en[2] },
+    { value: 80, label: LEVELS.en[3] },
+    { value: 95, label: LEVELS.en[4] },
+  ],
+  es: [
+    { value: 5, label: LEVELS.es[0] },
+    { value: 20, label: LEVELS.es[1] },
+    { value: 50, label: LEVELS.es[2] },
+    { value: 80, label: LEVELS.es[3] },
+    { value: 95, label: LEVELS.es[4] },
+  ],
+};
+
 export default function StatsDisplay() {
   const matches = useMediaQuery('(min-width: 800px)');
   const {
@@ -127,6 +151,11 @@ export default function StatsDisplay() {
     FFMITab,
     FFMIBulletChartData,
     strengthChartData,
+    ffmiTargetRef,
+    FFMITarget,
+    strengthTarget,
+    setFFMITarget,
+    setStrengthTarget,
   } = useStatsDisplay();
 
   return (
@@ -171,7 +200,7 @@ export default function StatsDisplay() {
           withLegend
         />
 
-        <Divider my="md" mt={20} mb={20} labelPosition="center" />
+        <Space h="xl" />
 
         <Progress.Root size={22}>
           {['', ...Levels].map((l, idx) => {
@@ -187,11 +216,15 @@ export default function StatsDisplay() {
           })}
         </Progress.Root>
 
+        <Space h="md" />
+
         <Text size="lg" fw={500} mt={20} mb={15}>
           {lang === 'en'
             ? "- If you're at an intermediate level (50) in the bench press, that means you're above the ↑50% of men in that exercise."
             : '- Si tienes un nivel Intermedio (50) en Pecho significa que estás por encima del ↑50% de los hombres en ese ejercicio.'}
         </Text>
+
+        <Space h="xl" />
 
         <DataList withDivider>
           {[
@@ -206,6 +239,25 @@ export default function StatsDisplay() {
             </DataList.Item>
           ))}
         </DataList>
+
+        <Space h="xl" />
+
+        <Select
+          label={{ en: 'Desired Strength Level', es: 'Nivel de Fuerza Deseado' }[lang]}
+          description={
+            { en: 'Try to complete it level by level', es: 'Intenta completar nivel por nivel' }[
+              lang
+            ]
+          }
+          placeholder={{ en: 'Select a Level', es: 'Selecciona un Nivel' }[lang]}
+          data={STRENGTH_LVL[lang]}
+          w={350}
+          radius="sm"
+          size="md"
+          leftSection={<BarbellIcon size={20} />}
+          value={strengthTarget}
+          onChange={(val) => setStrengthTarget(val as number)}
+        />
       </Tabs.Panel>
 
       <Tabs.Panel value="proportions" m={20}>
@@ -325,6 +377,7 @@ export default function StatsDisplay() {
             <Text size="lg" fw={500}>
               {f.method}
             </Text>
+
             <DataList orientation="vertical" withDivider>
               {f.dataList.map((item) => (
                 <DataList.Item key={item.label}>
@@ -333,6 +386,46 @@ export default function StatsDisplay() {
                 </DataList.Item>
               ))}
             </DataList>
+
+            <NumberInput
+              w={200}
+              handlersRef={ffmiTargetRef}
+              defaultValue={FFMITarget}
+              value={FFMITarget}
+              onChange={(val) => setFFMITarget(val as number)}
+              step={1}
+              min={15}
+              max={30}
+              label={{ en: 'Your FFMI Goal', es: 'Tu objetivo de FFMI' }[lang]}
+              description={
+                {
+                  en: 'Try to be realistic about this goal',
+                  es: 'Intenta ser realista con este objetivo',
+                }[lang]
+              }
+              hideControls
+              rightSection={
+                <>
+                  <ActionIcon
+                    variant="filled"
+                    aria-label="Decrement"
+                    onClick={() => ffmiTargetRef.current?.decrement()}
+                    style={{ transform: 'translateX(-40px)' }}
+                  >
+                    <MinusIcon size={32} />
+                  </ActionIcon>
+
+                  <ActionIcon
+                    variant="filled"
+                    aria-label="Increment"
+                    onClick={() => ffmiTargetRef.current?.increment()}
+                    style={{ transform: 'translateX(-20px)' }}
+                  >
+                    <PlusIcon size={32} />
+                  </ActionIcon>
+                </>
+              }
+            />
 
             <BulletChart
               orientation={matches ? 'horizontal' : 'vertical'}
@@ -354,15 +447,16 @@ export default function StatsDisplay() {
 
       <Tabs.Panel value="measurementsToImprove" m={20}>
         <Text size="xl" fw={700} mb={50}>
-          {lang === 'en' ? 'Improvements needed' : 'Mejoras Necesarias'}
+          {lang === 'en' ? 'Improvements Needed' : 'Mejoras Necesarias'}
         </Text>
 
-        {toImprove.map((i) => (
-          <Container mb={20} key={`tabPanel-${i.title}`}>
+        {toImprove.map((i, idx) => (
+          <Container mb={20} key={`tabPanel-${i.title}-${idx}`}>
             <Flex justify="space-between" mb={10}>
               <Text size="xl" fw={700}>
                 {i.title}
               </Text>
+
               <Chip
                 color={i.status === 'below' ? 'indigo' : 'pink'}
                 checked
@@ -418,9 +512,45 @@ function useStatsDisplay() {
   const [lang] = useS(store.globalLang);
   const [measurements] = useS(store.globalBodyMeasurements);
   const [exercises] = useS(store.globalExercises);
+  const [FFMITarget, setFFMITarget] = useS(store.globalFFMITarget);
+  const ffmiTargetRef = useRef<NumberInputHandlers>(null);
+  const [strengthTarget, setStrengthTarget] = useS<number>(store.globalStrengthTarget);
 
   const { proportions, targets, bodyType, measurementsToImprove, FFMI } = analyzeBody(measurements);
 
+  // strength
+  const groupLabels: Partial<Record<BasicGroups, { en: string; es: string }>> = {
+    // neck: { en: 'Neck', es: 'Cuello' },
+    traps: { en: 'Traps', es: 'Trapecios' },
+    shoulders: { en: 'Shoulders', es: 'Hombros' },
+    chest: { en: 'Chest', es: 'Pecho' },
+    back: { en: 'Back', es: 'Espalda' },
+    triceps: { en: 'Triceps', es: 'Tríceps' },
+    biceps: { en: 'Biceps', es: 'Bíceps' },
+    forearms: { en: 'Forearms', es: 'Antebrazos' },
+    abs: { en: 'Abs', es: 'Abdominales' },
+    glutes: { en: 'Glutes', es: 'Glúteos' },
+    quadriceps: { en: 'Quadriceps', es: 'Cuádriceps' },
+    hipAdductor: { en: 'Hip Adductor', es: 'Aductores' },
+    hamstrings: { en: 'Hamstrings', es: 'Isquiotibiales' },
+    calves: { en: 'Calves', es: 'Pantorrillas' },
+  };
+  const strengthChartData: RadarChartData[] = (Object.keys(groupLabels) as BasicGroups[]).map(
+    (group) => {
+      const currentLevel =
+        exercises[group]
+          .map((e) => getStrenghtLevel({ uuid: e.uuid, rm: e.rm }).percent)
+          .find((percent) => percent > 0) ?? 0;
+
+      return {
+        subject: groupLabels[group]![lang],
+        Current_Level: currentLevel,
+        Nivel_Actual: currentLevel,
+        Target_Level: strengthTarget,
+        Nivel_Deseado: strengthTarget,
+      };
+    }
+  );
   // proportions
   const proportionsKeys: BodyRatioType[] = Object.keys(proportions) as BodyRatioType[];
   const proportionsTab = proportionsKeys.map((p) => {
@@ -606,69 +736,6 @@ function useStatsDisplay() {
         ? 'V-Aesthetic Score '
         : `Puntuación V-Aesthetic ${bodyType.bodyShape.vAestheticPercentage} %`,
   };
-  // measurementsToImprove
-  const toImprove = measurementsToImprove.map((m) => {
-    return {
-      title: {
-        neck: { en: 'Neck Circumference', es: 'Circunferencia de Cuello' },
-        shoulderCircumference: { en: 'Shoulder Circumference', es: 'Circunferencia de Hombros' },
-        chest: {
-          en: 'Chest Circumference (Chest / Back)',
-          es: 'Circunferencia de Pecho (Pecho / Espalda)',
-        },
-        upperArm: {
-          en: 'Arm Circumference (Biceps / Triceps)',
-          es: 'Circunferencia de Brazo (Biceps / Triceps)',
-        },
-        forearm: { en: 'Forearm Circumference', es: 'Circunferencia de Antebrazo' },
-        waist: {
-          en: 'Waist Circumference (Serratos / Abs / LowBack)',
-          es: 'Circunferencia de Cintura (Serratos / Abs / Espalda Baja)',
-        },
-        abdomen: {
-          en: 'Abdomen Circumference (Abs / LowBack)',
-          es: 'Circunferencia de Abdomen (Abs / Espalda Baja)',
-        },
-        thigh: {
-          en: 'Thigh Circumference (Quads / Hamstrings)',
-          es: 'Circunferencia de Muslo (Cuádriceps / Isquitibiales)',
-        },
-        calf: { en: 'Calf Circumference', es: 'Circunferencia de Pantorrilla' },
-      }[m.name][lang],
-      status: m.status,
-      advise: {
-        en: (
-          <Text>
-            You have:{' '}
-            <Text span inherit c={m.status === 'below' ? 'indigo' : 'pink'}>
-              {m.value}
-            </Text>{' '}
-            inch and you should be in the range of:{' '}
-            <Text span inherit c={theme.colors.neonGreen[8]}>
-              [ {m.ideal.join(' - ')} ]
-            </Text>
-          </Text>
-        ),
-        es: (
-          <Text>
-            Tienes:{' '}
-            <Text span inherit c={m.status === 'below' ? 'indigo' : 'pink'}>
-              {m.value}
-            </Text>{' '}
-            pulgadas y deberías estar en el rango de:{' '}
-            <Text span inherit c={theme.colors.neonGreen[8]}>
-              [ {m.ideal.join(' - ')} ]
-            </Text>
-          </Text>
-        ),
-      }[lang],
-      action: {
-        en: `${m.status === 'below' ? `increase it by: ${(m.ideal[0] - m.value).toFixed(2)}` : `reduce it by: ${(m.value - m.ideal[1]).toFixed(2)}`} inch`,
-        es: `${m.status === 'below' ? `agrega: ${(m.ideal[0] - m.value).toFixed(2)}` : `disminuye: ${(m.value - m.ideal[1]).toFixed(2)}`} pulgadas`,
-      }[lang],
-      badgeColor: m.status === 'below' ? 'indigo' : 'pink',
-    };
-  });
   // FFMI
   const FFMIBulletChartData = [
     { lvl: 'low', value: 16, color: 'red.9', label: { en: 'Low', es: 'Bajo' }[lang] },
@@ -782,43 +849,133 @@ function useStatsDisplay() {
           FFMIBulletChartData.find(
             (d) => d.lvl === FFMI.USNavy.level && d.value >= FFMI.USNavy.ffmi
           )?.color ?? undefined,
-        target: 23,
+        target: FFMITarget,
       },
     },
   ];
-  // strength
-  const groupLabels: Partial<Record<BasicGroups, { en: string; es: string }>> = {
-    // neck: { en: 'Neck', es: 'Cuello' },
-    traps: { en: 'Traps', es: 'Trapecios' },
-    shoulders: { en: 'Shoulders', es: 'Hombros' },
-    chest: { en: 'Chest', es: 'Pecho' },
-    back: { en: 'Back', es: 'Espalda' },
-    triceps: { en: 'Triceps', es: 'Tríceps' },
-    biceps: { en: 'Biceps', es: 'Bíceps' },
-    forearms: { en: 'Forearms', es: 'Antebrazos' },
-    abs: { en: 'Abs', es: 'Abdominales' },
-    glutes: { en: 'Glutes', es: 'Glúteos' },
-    quadriceps: { en: 'Quadriceps', es: 'Cuádriceps' },
-    hipAdductor: { en: 'Hip Adductor', es: 'Aductores' },
-    hamstrings: { en: 'Hamstrings', es: 'Isquiotibiales' },
-    calves: { en: 'Calves', es: 'Pantorrillas' },
-  };
-  const strengthChartData: RadarChartData[] = (Object.keys(groupLabels) as BasicGroups[]).map(
-    (group) => {
-      const currentLevel =
-        exercises[group]
-          .map((e) => getStrenghtLevel({ uuid: e.uuid, rm: e.rm }).percent)
-          .find((percent) => percent > 0) ?? 0;
+  // measurementsToImprove
+  const ffmiObj: Array<Proportion & NameAndOptions> =
+    FFMI.USNavy.ffmi === FFMITarget
+      ? []
+      : [
+          {
+            value: FFMI.USNavy.ffmi,
+            ideal: [FFMITarget, FFMITarget],
+            status:
+              FFMI.USNavy.ffmi < FFMITarget
+                ? 'below'
+                : FFMI.USNavy.ffmi > FFMITarget
+                  ? 'above'
+                  : 'within',
+            name: 'ffmi',
+          },
+        ];
 
-      return {
-        subject: groupLabels[group]![lang],
-        Current_Level: currentLevel,
-        Nivel_Actual: currentLevel,
-        Target_Level: 80,
-        Nivel_Deseado: 80,
-      };
-    }
+  const strengthArr = strengthChartData.reduce(
+    (acc, cur) => {
+      if (strengthTarget > cur.Current_Level) {
+        const obj: Proportion & {
+          name: TagetMusclesType | 'ffmi' | 'strength';
+          dynamicName?: string;
+        } = {
+          value: cur.Current_Level,
+          ideal: [strengthTarget, strengthTarget],
+          status:
+            cur.Current_Level < strengthTarget
+              ? 'below'
+              : cur.Current_Level > strengthTarget
+                ? 'above'
+                : 'within',
+          name: 'strength',
+          dynamicName: cur.subject,
+        };
+
+        acc.push(obj);
+      }
+
+      return acc;
+    },
+    [] as Array<Proportion & NameAndOptions>
   );
+
+  const strengthObj = strengthArr.length > 0 ? strengthArr : [];
+
+  const toImprove = [...measurementsToImprove, ...ffmiObj, ...strengthObj].map((m) => {
+    return {
+      title: {
+        neck: { en: 'Neck Circumference', es: 'Circunferencia de Cuello' },
+        shoulderCircumference: { en: 'Shoulder Circumference', es: 'Circunferencia de Hombros' },
+        chest: {
+          en: 'Chest Circumference (Chest / Back)',
+          es: 'Circunferencia de Pecho (Pecho / Espalda)',
+        },
+        upperArm: {
+          en: 'Arm Circumference (Biceps / Triceps)',
+          es: 'Circunferencia de Brazo (Biceps / Triceps)',
+        },
+        forearm: { en: 'Forearm Circumference', es: 'Circunferencia de Antebrazo' },
+        waist: {
+          en: 'Waist Circumference (Serratos / Abs / LowBack)',
+          es: 'Circunferencia de Cintura (Serratos / Abs / Espalda Baja)',
+        },
+        abdomen: {
+          en: 'Abdomen Circumference (Abs / LowBack)',
+          es: 'Circunferencia de Abdomen (Abs / Espalda Baja)',
+        },
+        thigh: {
+          en: 'Thigh Circumference (Quads / Hamstrings)',
+          es: 'Circunferencia de Muslo (Cuádriceps / Isquitibiales)',
+        },
+        calf: { en: 'Calf Circumference', es: 'Circunferencia de Pantorrilla' },
+        ffmi: { en: 'FFMI', es: 'FFMI' },
+        strength: { en: `Strength: ${m.dynamicName}`, es: `Fuerza: ${m.dynamicName}` },
+      }[m.name][lang],
+      status: m.status,
+      advise: {
+        en: (
+          <Text>
+            You have:{' '}
+            <Text span inherit c={m.status === 'below' ? 'indigo' : 'pink'}>
+              {m.name === 'strength' ? PERCENT_LEVELS[lang][m.value] : m.value}
+            </Text>{' '}
+            {m.name === 'ffmi' || m.name === 'strength'
+              ? 'and should be: '
+              : 'inch and you should be in the range of:'}
+            <Text span inherit c={theme.colors.neonGreen[8]}>
+              {m.name === 'ffmi'
+                ? m.ideal[0]
+                : m.name === 'strength'
+                  ? PERCENT_LEVELS[lang][m.ideal[0]]
+                  : [m.ideal.join(' - ')]}
+            </Text>
+          </Text>
+        ),
+        es: (
+          <Text>
+            Tienes:{' '}
+            <Text span inherit c={m.status === 'below' ? 'indigo' : 'pink'}>
+              {m.name === 'strength' ? PERCENT_LEVELS[lang][m.value] : m.value}
+            </Text>{' '}
+            {m.name === 'ffmi' || m.name === 'strength'
+              ? 'y deberías estar en: '
+              : 'pulgadas y deberías estar en el rango de: '}
+            <Text span inherit c={theme.colors.neonGreen[8]}>
+              {m.name === 'ffmi'
+                ? m.ideal[0]
+                : m.name === 'strength'
+                  ? PERCENT_LEVELS[lang][m.ideal[0]]
+                  : [m.ideal.join(' - ')]}
+            </Text>
+          </Text>
+        ),
+      }[lang],
+      action: {
+        en: `${m.status === 'below' ? `increase it by: ${(m.ideal[0] - m.value).toFixed(2)}` : `reduce it by: ${(m.value - m.ideal[1]).toFixed(2)}`} ${m.name === 'ffmi' || m.name === 'strength' ? '' : 'inch'}`,
+        es: `${m.status === 'below' ? `agrega: ${(m.ideal[0] - m.value).toFixed(2)}` : `disminuye: ${(m.value - m.ideal[1]).toFixed(2)}`} ${m.name === 'ffmi' || m.name === 'strength' ? '' : 'pulgadas'}`,
+      }[lang],
+      badgeColor: m.status === 'below' ? 'indigo' : 'pink',
+    };
+  });
 
   return {
     lang,
@@ -831,5 +988,10 @@ function useStatsDisplay() {
     FFMITab,
     FFMIBulletChartData,
     strengthChartData,
+    ffmiTargetRef,
+    FFMITarget,
+    strengthTarget,
+    setFFMITarget,
+    setStrengthTarget,
   };
 }

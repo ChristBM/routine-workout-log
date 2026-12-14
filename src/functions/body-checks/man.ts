@@ -53,17 +53,21 @@ interface BodyType {
   };
 }
 
-interface Proportion {
+export interface Proportion {
   value: number;
   ideal: [number, number];
   status: StatusType;
 }
 
+export interface NameAndOptions {
+  name: TagetMusclesType | 'ffmi' | 'strength';
+  dynamicName?: string;
+}
 interface BodyAnalysis {
   bodyType: BodyType;
   proportions: Record<BodyRatioType, Proportion>;
   targets: Record<TagetMusclesType, Proportion>;
-  measurementsToImprove: Array<Proportion & { name: TagetMusclesType }>;
+  measurementsToImprove: Array<Proportion & NameAndOptions>;
   FFMI: {
     USNavy: {
       bodyFatPercentage: number;
@@ -209,9 +213,7 @@ export function analyzeBody(measurements: BodyMeasurements): BodyAnalysis {
   assess('calf', calf, upperArm * 0.95, upperArm * 1.05);
 
   // --- measurementsToImprove
-  const measurementsToImprove: Array<Proportion & { name: TagetMusclesType }> = Object.entries(
-    targetsPartial
-  )
+  const measurementsToImprove: Array<Proportion & NameAndOptions> = Object.entries(targetsPartial)
     .filter(([, value]) => value.status !== 'within')
     .map((i) => ({ ...i[1], name: i[0] as TagetMusclesType }));
 

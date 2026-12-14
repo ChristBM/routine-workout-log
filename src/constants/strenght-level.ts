@@ -41,6 +41,22 @@ export const LEVELS_PERCENT: Record<Level, number> = {
   Advanced: 80,
   Elite: 95,
 };
+export const PERCENT_LEVELS: Record<Lang, Record<number, string>> = {
+  en: {
+    5: 'Beginner',
+    20: 'Novice',
+    50: 'Intermediate',
+    80: 'Advanced',
+    95: 'Elite',
+  },
+  es: {
+    5: 'Principiante',
+    20: 'Novato',
+    50: 'Intermedio',
+    80: 'Avanzado',
+    95: 'Élite',
+  },
+};
 
 export const STRENGTH_LEVEL: StrenghtLevel[] = [
   {

@@ -62,6 +62,16 @@ export type StoreType = {
     readonly key: 'global-body-measurements';
     persist?: boolean;
   };
+  globalFFMITarget: {
+    value: number;
+    readonly key: 'global-ffmi-target';
+    persist?: boolean;
+  };
+  globalStrengthTarget: {
+    value: number;
+    readonly key: 'global-strength-target';
+    persist?: boolean;
+  };
 };
 
 export const store: StoreType = {
@@ -138,6 +148,16 @@ export const store: StoreType = {
       calf: 0, // in
     },
     key: 'global-body-measurements',
+    persist: true,
+  },
+  globalFFMITarget: {
+    value: 22,
+    key: 'global-ffmi-target',
+    persist: true,
+  },
+  globalStrengthTarget: {
+    value: 5,
+    key: 'global-strength-target',
     persist: true,
   },
 } as const;
