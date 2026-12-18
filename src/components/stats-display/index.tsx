@@ -43,6 +43,7 @@ import {
   type Proportion,
   type TagetMusclesType,
 } from '@/functions/body-checks/man';
+import { estimateMuscleGain } from '@/functions/ffmi-annual-gains';
 import { getStrenghtLevel } from '@/functions/get-strenght-level';
 import type { BasicGroups } from '@/functions/training-builder';
 import { store } from '@/store';
@@ -149,10 +150,12 @@ export default function StatsDisplay() {
     shape,
     toImprove,
     FFMITab,
-    FFMIBulletChartData,
     strengthChartData,
+    FFMI,
+    FFMIBulletChartData,
     ffmiTargetRef,
     FFMITarget,
+    estimateGainsTxt,
     strengthTarget,
     setFFMITarget,
     setStrengthTarget,
@@ -374,7 +377,7 @@ export default function StatsDisplay() {
 
         {FFMITab.map((f) => (
           <Flex key={f.method} direction="column" gap={20}>
-            <Text size="lg" fw={500}>
+            <Text size="md" fw={500}>
               {f.method}
             </Text>
 
@@ -394,8 +397,8 @@ export default function StatsDisplay() {
               value={FFMITarget}
               onChange={(val) => setFFMITarget(val as number)}
               step={1}
-              min={15}
-              max={30}
+              min={FFMI.USNavy.ffmi}
+              max={25}
               label={{ en: 'Your FFMI Goal', es: 'Tu objetivo de FFMI' }[lang]}
               description={
                 {
@@ -426,6 +429,10 @@ export default function StatsDisplay() {
                 </>
               }
             />
+
+            <Text c={theme.colors.neonGreen[8]}>{estimateGainsTxt}</Text>
+
+            <Space h={20} />
 
             <BulletChart
               orientation={matches ? 'horizontal' : 'vertical'}
@@ -854,6 +861,11 @@ function useStatsDisplay() {
       },
     },
   ];
+  const estimate = estimateMuscleGain(FFMI.USNavy.ffmi, FFMITarget);
+  const estimateGainsTxt =
+    lang === 'en'
+      ? `・Estimated gains until you reach your goal: ${+estimate.muscleGainLb.toFixed(2)} LB in approximately: ${estimate.estimatedMonths} months.`
+      : `・Ganancias estimadas hasta tu objetivo: ${+estimate.muscleGainLb.toFixed(2)} LB en aproximadamente: ${estimate.estimatedMonths} meses.`;
   // measurementsToImprove
   const ffmiObj: Array<Proportion & NameAndOptions> =
     FFMI.USNavy.ffmi === FFMITarget
@@ -898,9 +910,7 @@ function useStatsDisplay() {
     },
     [] as Array<Proportion & NameAndOptions>
   );
-
   const strengthObj = strengthArr.length > 0 ? strengthArr : [];
-
   const toImprove = [...measurementsToImprove, ...ffmiObj, ...strengthObj].map((m) => {
     return {
       title: {
@@ -987,8 +997,10 @@ function useStatsDisplay() {
     shape,
     toImprove,
     FFMITab,
-    FFMIBulletChartData,
     strengthChartData,
+    FFMI,
+    estimateGainsTxt,
+    FFMIBulletChartData,
     ffmiTargetRef,
     FFMITarget,
     strengthTarget,
